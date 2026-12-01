@@ -1,7 +1,8 @@
 <script is:inline>
   // Inline by design: keeping this out of the module graph removes an extra
   // entry from the network dependency tree on every page. Must stay in sync
-  // with resolveTheme + applyTheme in src/utils/theme.ts.
+  // with the no-flash script in BaseLayout.astro and applyTheme in
+  // src/utils/theme.ts.
   (() => {
     const root = document.documentElement;
     function resolve() {

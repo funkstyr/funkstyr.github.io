@@ -1,5 +1,5 @@
 // Resume data types
-export type ContactInfo = {
+type ContactInfo = {
   name: string;
   title: string;
   email: string;
@@ -15,17 +15,17 @@ export type SocialLink = {
   username: string;
 };
 
-export type WhatIDo = {
+type WhatIDo = {
   title: string;
   description: string;
 };
 
-export type SkillCategory = {
+type SkillCategory = {
   title: string;
   skills: string[];
 };
 
-export type Experience = {
+type Experience = {
   company: string;
   position: string;
   startDate: string;
@@ -38,7 +38,7 @@ export type Experience = {
   excludeFromPrint?: boolean;
 };
 
-export type Education = {
+type Education = {
   institution: string;
   degree: string;
   minor?: string;
@@ -46,14 +46,14 @@ export type Education = {
   logoPath?: string;
 };
 
-export type Project = {
+type Project = {
   title: string;
   description: string;
   url?: string;
   imagePath?: string;
 };
 
-export type ResumeSummary = {
+type ResumeSummary = {
   /** Short version for web "About" section */
   short: string[];
   /** Detailed version for print "Professional Summary" */
@@ -324,7 +324,7 @@ export function getAllSkills(): string[] {
 
 export type ResumeTarget = "web" | "print";
 
-export type ResumeSection =
+type ResumeSection =
   | { kind: "summary"; title: string; lines: string[] }
   | { kind: "experience"; title: string; experiences: Experience[] }
   | { kind: "education"; title: string; education: Education[] }

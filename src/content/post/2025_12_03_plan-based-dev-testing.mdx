@@ -11,29 +11,17 @@ order: 5
 
 _This is Part 5 of a series on plan-based development with Claude Code. Today we explore our testing philosophy: fast feedback over comprehensive coverage._
 
-<br />
-
 ## The Testing Philosophy
 
-<br />
-
 Our testing strategy prioritizes fast feedback over comprehensive coverage. This might sound backwards, but here's the reasoning:
-
-<br />
 
 - A test suite that takes 30 seconds to run gets executed constantly
 - A test suite that takes 10 minutes gets executed only in CI
 - Fast, frequent testing catches issues earlier in the development cycle
 
-<br />
-
 ## Test Infrastructure Setup
 
-<br />
-
 We use Vitest with shared configurations that optimize for speed:
-
-<br />
 
 ```typescript
 // tools/vitest/src/server.ts
@@ -53,19 +41,11 @@ export function createServerConfig(options: {
 }
 ```
 
-<br />
-
 The `passWithNoTests: true` is crucial. It allows packages to exist without tests initially, enabling us to add tests incrementally rather than as a gate.
-
-<br />
 
 ## The Testing Pyramid in Practice
 
-<br />
-
 Our test distribution:
-
-<br />
 
 ```
                     /\
@@ -79,15 +59,9 @@ Our test distribution:
             /----------------\  80% - Functions, utilities, components
 ```
 
-<br />
-
 ### Unit Tests: The Foundation
 
-<br />
-
 Fast, isolated, focused on pure logic:
-
-<br />
 
 ```typescript
 // packages/results-ai/src/__tests__/alienation.test.ts
@@ -106,15 +80,9 @@ describe("calculateAlienation", () => {
 });
 ```
 
-<br />
-
 ### Integration Tests: The Safety Net
 
-<br />
-
 Test real interactions between systems:
-
-<br />
 
 ```typescript
 // packages/auth/src/__tests__/auth.integration.test.ts
@@ -131,15 +99,9 @@ describe("Authentication Flow", () => {
 });
 ```
 
-<br />
-
 ### E2E Tests: The User Journey
 
-<br />
-
 Full browser tests for critical paths:
-
-<br />
 
 ```typescript
 // apps/web-pw/tests/auth/login.spec.ts
@@ -154,23 +116,13 @@ test("user can log in and view dashboard", async ({ page }) => {
 });
 ```
 
-<br />
-
 ## Coverage as a Guide, Not a Goal
-
-<br />
 
 We track coverage but don't chase arbitrary percentages. Coverage tells us where we lack tests, not whether we have enough. 100% coverage doesn't mean 100% correct.
 
-<br />
-
 ## Practical Testing Patterns
 
-<br />
-
 **Pattern 1: Test the Public API**
-
-<br />
 
 ```typescript
 // Don't test internal implementation
@@ -184,11 +136,7 @@ describe("@bts/results-ai", () => {
 });
 ```
 
-<br />
-
 **Pattern 2: Handle Async Timeouts**
-
-<br />
 
 ```typescript
 it(
@@ -202,11 +150,7 @@ it(
 ); // Explicit timeout
 ```
 
-<br />
-
 **Pattern 3: Case-Insensitive Assertions**
-
-<br />
 
 ```typescript
 it("renders email correctly", async () => {
@@ -216,15 +160,9 @@ it("renders email correctly", async () => {
 });
 ```
 
-<br />
-
 ## The CI Integration
 
-<br />
-
 Our GitHub Actions workflow runs tests in parallel:
-
-<br />
 
 ```yaml
 - name: Run tests with coverage
@@ -237,10 +175,6 @@ Our GitHub Actions workflow runs tests in parallel:
   run: cat coverage/coverage-report.md >> $GITHUB_STEP_SUMMARY
 ```
 
-<br />
-
 Coverage reports appear directly in PR comments, making review easier.
-
-<br />
 
 _Next up in Part 6: Claude Code as your AI pair programmer - custom commands and skills that encode your team's workflows._

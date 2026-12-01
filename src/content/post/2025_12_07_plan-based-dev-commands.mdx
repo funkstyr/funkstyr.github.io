@@ -11,15 +11,9 @@ order: 10
 
 _This is Part 10 of our series on plan-based development with Claude Code. Today we explore custom slash commands - how to transform recurring workflows into reusable, optimized operations._
 
-<br />
-
 ## Beyond Chat: Commands as Codified Workflows
 
-<br />
-
 Part 6 introduced Claude Code as an AI pair programmer. But conversations are ephemeral. Every time you need to research a feature or review code, you're starting from scratch - re-explaining context, re-specifying expectations.
-
-<br />
 
 Custom slash commands solve this. They're markdown files that define:
 
@@ -28,23 +22,13 @@ Custom slash commands solve this. They're markdown files that define:
 - What output format to follow
 - What context to consider
 
-<br />
-
 When you type `/review staged`, Claude doesn't need your guidance - it already knows your review process, your code standards, and your checklist.
-
-<br />
 
 ## Anatomy of a Slash Command
 
-<br />
-
 Commands live in `.claude/commands/` and have two parts:
 
-<br />
-
 ### YAML Frontmatter
-
-<br />
 
 ```yaml
 ---
@@ -54,21 +38,13 @@ allowed-tools: Glob, Grep, Read, Bash
 ---
 ```
 
-<br />
-
 **description**: Shows in command palette and help
 **argument-hint**: Guides what to pass (shown as `/review <file path or "staged"...>`)
 **allowed-tools**: Restricts which tools Claude can use (critical for focused operations)
 
-<br />
-
 ### Markdown Body
 
-<br />
-
 The rest is a detailed prompt that tells Claude how to execute the command. It uses `$ARGUMENTS` for user input:
-
-<br />
 
 ```markdown
 # Code Review Command
@@ -87,11 +63,7 @@ This is a TypeScript monorepo with strict conventions...
    ...
 ```
 
-<br />
-
 ## Tool Restrictions: The Key to Focused Commands
-
-<br />
 
 The `allowed-tools` field is crucial. Without it, Claude might:
 
@@ -99,11 +71,7 @@ The `allowed-tools` field is crucial. Without it, Claude might:
 - Create files during a search (you wanted to find, not create)
 - Make network requests during a local operation
 
-<br />
-
 By restricting tools, commands become predictable:
-
-<br />
 
 ```yaml
 # /find - Read-only exploration
@@ -119,19 +87,11 @@ allowed-tools: Glob, Grep, Read, Write, Edit, Bash
 allowed-tools: Glob, Grep, Read, Write, Edit, Bash
 ```
 
-<br />
-
 ## Our Six Core Commands
-
-<br />
 
 We built six commands that cover our daily workflow:
 
-<br />
-
 ### `/research` - Planning New Features
-
-<br />
 
 ```markdown
 ---
@@ -192,15 +152,9 @@ Brief description of the solution approach
 - Items needing clarification
 ```
 
-<br />
-
 Usage: `/research add real-time notifications to the dashboard`
 
-<br />
-
 ### `/understand` - Deep Code Analysis
-
-<br />
 
 ```markdown
 ---
@@ -258,15 +212,9 @@ Visual representation of structure
 - Downstream: What uses this
 ```
 
-<br />
-
 Usage: `/understand packages/auth/src/index.ts`
 
-<br />
-
 ### `/find` - Code Discovery
-
-<br />
 
 ````markdown
 ---
@@ -312,7 +260,6 @@ You are searching for: **$ARGUMENTS**
 ```typescript
 // Relevant code snippet
 ```
-````
 
 **Context**: Why this is relevant
 
@@ -324,15 +271,9 @@ You are searching for: **$ARGUMENTS**
 
 ````
 
-<br />
-
 Usage: `/find authentication middleware`
 
-<br />
-
 ### `/review` - Code Review
-
-<br />
 
 ```markdown
 ---
@@ -388,17 +329,11 @@ You are reviewing: **$ARGUMENTS**
 - [ ] Error handling is complete
 - [ ] No security issues
 - [ ] Follows repo conventions
-````
-
-<br />
+```
 
 Usage: `/review staged` or `/review packages/auth/src/session.ts`
 
-<br />
-
 ### `/test` - Testing Workflow
-
-<br />
 
 ````markdown
 ---
@@ -445,7 +380,6 @@ bun run test                              # All tests
 bun run test --filter=@bts/package-name   # Specific package
 bun run test:coverage                     # With coverage
 ```
-````
 
 ## Output
 
@@ -456,17 +390,11 @@ bun run test:coverage                     # With coverage
 
 ````
 
-<br />
-
 Usage: `/test packages/auth/src/session.ts`
-
-<br />
 
 ### `/write` - Code Generation
 
-<br />
-
-```markdown
+````markdown
 ---
 description: Generate code following repo patterns
 argument-hint: <description of what to create>
@@ -510,7 +438,7 @@ You are creating: **$ARGUMENTS**
 ```typescript
 export class MyService extends Context.Tag('MyService')<...>() {}
 export const MyServiceLive = Layer.succeed(MyService, {...})
-````
+```
 
 ### oRPC Procedure
 
@@ -539,19 +467,11 @@ export function MyComponent({ className }: Props) {
 
 ````
 
-<br />
-
 Usage: `/write a new authentication guard hook for admin routes`
-
-<br />
 
 ## The Workflow in Practice
 
-<br />
-
 A typical feature development session:
-
-<br />
 
 ```bash
 # 1. Research the approach
@@ -571,32 +491,20 @@ A typical feature development session:
 
 # 6. Review before committing
 /review staged
-````
-
-<br />
+```
 
 Each command is optimized for its purpose. `/research` has web access for looking up APIs. `/find` is read-only. `/write` can create files. `/review` can run git commands but not modify files.
 
-<br />
-
 ## Creating Your Own Commands
 
-<br />
-
 Start with the workflows you repeat:
-
-<br />
 
 1. **Identify the pattern**: What do you ask Claude to do repeatedly?
 2. **Document the process**: What steps should it follow?
 3. **Restrict the tools**: What should it be allowed to do?
 4. **Define the output**: What format should results take?
 
-<br />
-
 Create `.claude/commands/my-command.md`:
-
-<br />
 
 ```markdown
 ---
@@ -619,39 +527,21 @@ You are doing X with: **$ARGUMENTS**
 - How results should look
 ```
 
-<br />
-
 ## Command Design Tips
-
-<br />
 
 **Be specific about context**: Include your monorepo structure, naming conventions, and patterns. Generic commands produce generic results.
 
-<br />
-
 **Restrict tools appropriately**: `/find` shouldn't write files. `/review` shouldn't modify code. Tool restrictions prevent unintended side effects.
-
-<br />
 
 **Define output format**: When Claude knows what format to use, results are consistent and useful.
 
-<br />
-
 **Include examples**: Show Claude what good output looks like for your codebase.
-
-<br />
 
 **Keep commands focused**: One command, one purpose. Better to have six focused commands than one Swiss Army knife.
 
-<br />
-
 ## The Compound Effect
 
-<br />
-
 Commands improve over time. When a `/review` misses something, you add it to the checklist. When `/find` searches the wrong locations, you update the patterns. Each refinement makes the command more valuable.
-
-<br />
 
 After months of iteration, our commands encode the accumulated wisdom of the team:
 
@@ -660,18 +550,10 @@ After months of iteration, our commands encode the accumulated wisdom of the tea
 - How to structure tests
 - What conventions to follow
 
-<br />
-
 New team members get this wisdom instantly through the commands they use.
-
-<br />
 
 ---
 
-<br />
-
 _Custom slash commands transform Claude from a general-purpose assistant into a specialized tool that understands your codebase and follows your processes._
-
-<br />
 
 _Next up in Part 11: Code generators with Turborepo - scaffolding new packages and components with consistency._

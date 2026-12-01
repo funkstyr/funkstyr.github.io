@@ -11,23 +11,13 @@ order: 4
 
 _This is Part 4 of a series on plan-based development with Claude Code. Today we explore why TypeScript strict mode accelerates rather than slows development._
 
-<br />
-
 ## Beyond "Any" - Strict Mode as a Feature
-
-<br />
 
 Many teams adopt TypeScript but undermine its value with loose configurations. They use `any` liberally, disable strict checks, and treat types as documentation rather than guarantees.
 
-<br />
-
 We took the opposite approach: TypeScript strict mode everywhere, with additional constraints.
 
-<br />
-
 Our base `tsconfig.json`:
-
-<br />
 
 ```json
 {
@@ -42,19 +32,11 @@ Our base `tsconfig.json`:
 }
 ```
 
-<br />
-
 ## Why Strict Mode Accelerates Development
-
-<br />
 
 Counter-intuitively, stricter types make you faster:
 
-<br />
-
 ### 1. Errors Surface at Write Time, Not Run Time
-
-<br />
 
 ```typescript
 // Without strict mode, this compiles fine and crashes at runtime
@@ -71,23 +53,13 @@ function getUser(id: string) {
 }
 ```
 
-<br />
-
 ### 2. Refactoring Becomes Fearless
-
-<br />
 
 When you rename a property or change a function signature, TypeScript shows you every call site that needs updating. In a 60+ package monorepo, this is invaluable.
 
-<br />
-
 ### 3. Self-Documenting Code
 
-<br />
-
 With precise types, you often don't need comments:
-
-<br />
 
 ```typescript
 // Types tell the story
@@ -105,15 +77,9 @@ function createProject(input: CreateProjectInput): Promise<Project> {
 }
 ```
 
-<br />
-
 ## Our Type Safety Rules
 
-<br />
-
 We've codified our type safety practices:
-
-<br />
 
 ```markdown
 ## Type Safety
@@ -124,36 +90,22 @@ We've codified our type safety practices:
 - Use shared types for `Result`, `StrictOmit`, `DeepPartial`
 ```
 
-<br />
-
 ## The Post-Change Verification Ritual
 
-<br />
-
 After any significant change, we run:
-
-<br />
 
 ```bash
 bun run check && bun run check-types
 ```
-
-<br />
 
 This becomes muscle memory. The commands:
 
 - `check`: Runs oxlint for fast linting
 - `check-types`: Runs TypeScript compiler across all packages
 
-<br />
-
 ## Types as Architecture Documentation
 
-<br />
-
 Our package structure uses types to enforce boundaries:
-
-<br />
 
 ```typescript
 // packages/api-base/src/procedures.ts
@@ -172,26 +124,16 @@ export const protectedProcedure = baseProcedure.use(
 );
 ```
 
-<br />
-
 Anyone using `protectedProcedure` gets `session` guaranteed in context. The type system enforces what comments could only suggest.
-
-<br />
 
 ## The Compound Effect
 
-<br />
-
 Strict typing pays dividends that compound over time:
-
-<br />
 
 - **Day 1**: Extra time adding types feels slow
 - **Week 1**: Autocomplete and error detection speed you up
 - **Month 1**: Refactoring confidence lets you improve code fearlessly
 - **Month 6**: New team members onboard faster, understanding code through types
 - **Year 1**: Technical debt is lower because types prevented shortcuts
-
-<br />
 
 _Next up in Part 5: Testing as a feedback loop - how we prioritize fast tests over comprehensive coverage._

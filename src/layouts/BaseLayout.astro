@@ -10,8 +10,8 @@ import Header from "../components/layout/Header.astro";
 import ThemeProvider from "../components/ThemeProvider.astro";
 
 // Inline theme-resolution script — must run before <body> paints to avoid
-// a flash of the wrong theme. Cannot import modules; keep in sync with
-// resolveTheme + applyTheme in src/utils/theme.ts.
+// a flash of the wrong theme. Cannot import modules; keep the resolve/apply
+// logic in sync with ThemeProvider.astro and applyTheme in src/utils/theme.ts.
 const noFlashTheme = `(()=>{try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.classList.toggle("dark",t==="dark");document.documentElement.dataset.theme=t;}catch(e){}})();`;
 
 interface Props {
@@ -46,7 +46,7 @@ const {
     class='flex justify-center bg-slate-100 dark:bg-stone-900 text-black dark:text-slate-100'
   >
     <main
-      class='flex min-h-screen w-screen max-w-[60rem] flex-col items-center px-6 pb-10 pt-7 font-sans text-[0.92rem] leading-relaxed sm:px-10 lg:px-10'
+      class='flex min-h-screen w-full max-w-[60rem] flex-col items-center px-6 pb-10 pt-7 font-sans text-[0.92rem] leading-relaxed sm:px-10 lg:px-10'
     >
       <Header />
       <slot id='content' />

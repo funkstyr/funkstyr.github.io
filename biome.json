@@ -1,16 +1,15 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "vcs": {
-    "enabled": false,
+    "enabled": true,
     "clientKind": "git",
-    "useIgnoreFile": false
+    "useIgnoreFile": true
   },
   "files": {
     "ignoreUnknown": false,
     "includes": [
       "**",
       "!**/.next",
-      "!**/dist",
       "!**/.turbo",
       "!**/dev-dist",
       "!**/.zed",
@@ -18,7 +17,6 @@
       "!**/routeTree.gen.ts",
       "!**/src-tauri",
       "!**/.nuxt",
-      "!**/.astro",
       "!**/.agents",
       "!**/.claude/skills",
       "!**/*.astro",

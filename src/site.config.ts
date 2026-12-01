@@ -25,25 +25,6 @@ export const siteConfig: SiteConfig = {
   },
 };
 
-export const menuLinks: Array<{ title: string; path: string }> = [
-  {
-    title: "About",
-    path: "/",
-  },
-  {
-    title: "Resume",
-    path: "/resume/",
-  },
-  {
-    title: "Tools",
-    path: "/tools/",
-  },
-  {
-    title: "Blog",
-    path: "/blog/",
-  },
-];
-
 // https://expressive-code.com/reference/configuration/
 export const expressiveCodeOptions: AstroExpressiveCodeOptions = {
   // One dark, one light theme => https://expressive-code.com/guides/themes/#available-themes

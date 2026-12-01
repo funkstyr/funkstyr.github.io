@@ -18,6 +18,9 @@ bun run preview          # Preview production build locally
 bun run lint             # Run Biome linter
 bun run lint:fix         # Auto-fix linting issues
 bun run type-check       # Run TypeScript type checking (tsc --noEmit)
+bun run check:astro      # astro check — type-checks .astro files (tsc and Biome skip them)
+bun run knip             # Dead code: unused files, exports, dependencies
+bun run check            # All of the above + lint; CI runs this on PRs and before deploy
 
 # Maintenance
 bun run up-deps          # Update minor dependencies
@@ -47,7 +50,7 @@ const { Content, headings, remarkPluginFrontmatter } = await render(entry);
 ### Key Configuration Files
 
 - `src/content.config.ts`: Content Layer API configuration with `glob()` loader and Zod schema (`post` + `series` collections)
-- `src/site.config.ts`: Central configuration for site metadata, menu links, and Expressive Code theme settings
+- `src/site.config.ts`: Central configuration for site metadata and Expressive Code theme settings (header nav links live in `Header.astro`)
 - `astro.config.mjs`: Astro configuration including integrations (MDX, sitemap, expressive-code, icon)
 - The site URL is loaded from `.env` via `SITE_URL` environment variable (see `.env.sample`)
 
@@ -61,7 +64,7 @@ const { Content, headings, remarkPluginFrontmatter } = await render(entry);
 
 ### Styling
 
-- Uses Tailwind CSS v4 via Vite plugin
+- Uses Tailwind CSS v4 via Vite plugin. There is no `tailwind.config.*` — v4 ignores it. Plugins load in CSS: `@plugin "@tailwindcss/typography";` in `global.css` provides the `prose` classes used by `BlogPost.astro`
 - Biome is configured to sort Tailwind classes using `useSortedClasses` rule
 - Utility function `cn()` in `src/utils/tailwind.ts` for conditional class merging
 
@@ -211,9 +214,9 @@ import { Icon } from "astro-icon/components";
 
 ### Theme / Dark Mode
 
-**Implementation:** `src/utils/theme.ts` is the deep module — exports `Theme`, `resolveTheme`, `getCurrentTheme`, `applyTheme`, `setTheme`, `toggleTheme`, and the `THEME_STORAGE_KEY` / `THEME_CHANGE_EVENT` constants. Callers:
+**Implementation:** `src/utils/theme.ts` is the deep module — its only export is `toggleTheme()`; `getCurrentTheme`, `applyTheme`, `setTheme` and the `theme` storage key / `theme-change` event constants are internal. Callers:
 
-- `BaseLayout.astro` runs an inline no-flash script in `<head>` to apply the theme before paint. The script cannot import modules; it must stay in sync with `resolveTheme` + `applyTheme`.
+- `BaseLayout.astro` runs an inline no-flash script in `<head>` to apply the theme before paint. The script cannot import modules; it must stay in sync with `ThemeProvider.astro`'s inline script and `applyTheme`.
 - `ThemeProvider.astro` (end of body) re-applies the theme on `astro:after-swap` and follows system pref changes when the user hasn't picked.
 - `Header.astro` toggle button calls `toggleTheme()` directly.
 - `applyTheme` writes BOTH the `.dark` class (for Tailwind) AND the `data-theme` attribute (for Expressive Code's per-theme CSS).
@@ -333,7 +336,9 @@ Built-in Claude Code skills (`run`, `verify`, `simplify`, `loop`, `schedule`, `u
 1. `bun run lint:fix` — Biome auto-fixes.
 2. `bun run type-check` — `tsc --noEmit`.
 
-If either fails, the hook exits 2 and Claude must address it before stopping. Run `bun run build` before declaring a task done — content schema validation only fires at build.
+If either fails, the hook exits 2 and Claude must address it before stopping. Run `bun run check` and `bun run build` before declaring a task done — content schema validation only fires at build.
+
+A committed git pre-commit hook (`.githooks/pre-commit`, enabled by the `prepare` script via `core.hooksPath`) runs lint + type-check for human commits too.
 
 ### LSP
 
@@ -357,6 +362,8 @@ tags: ["tag1", "tag2"]
 ```
 
 3. Run `bun run build` to verify content schema validation.
+
+Don't add `<br />` spacer lines — `prose` handles paragraph/heading spacing. When a code example contains its own fenced block, wrap the outer block in four backticks (````) and close the inner one with three.
 
 ### Pagination Patterns
 

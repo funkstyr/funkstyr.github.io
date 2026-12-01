@@ -11,35 +11,19 @@ order: 3
 
 _This is Part 3 of a series on plan-based development with Claude Code. Today we explore how Turborepo makes our massive monorepo manageable._
 
-<br />
-
 ## Why Build Orchestration Matters
-
-<br />
 
 In a monorepo with 60+ packages, the naive approach to building and testing is brutally slow. Run every test? That's 20 minutes. Build every package? Another 15. Type-check everything? Add another 10.
 
-<br />
-
 Multiply these numbers by the frequency of commits, and you have a recipe for slow iteration cycles and frustrated developers.
-
-<br />
 
 Turborepo solves this with intelligent caching and parallel execution. But the real power comes from how you configure it.
 
-<br />
-
 ## Our Turborepo Configuration Philosophy
-
-<br />
 
 Our `turbo.json` evolved through many iterations. Here's the philosophy behind our current setup:
 
-<br />
-
 ### 1. Declare Dependencies Explicitly
-
-<br />
 
 ```json
 {
@@ -61,15 +45,9 @@ Our `turbo.json` evolved through many iterations. Here's the philosophy behind o
 }
 ```
 
-<br />
-
 The `^build` syntax means "build my dependencies first." This ensures packages are built in the correct order without manual coordination.
 
-<br />
-
 ### 2. Precise Input Definitions
-
-<br />
 
 ```json
 {
@@ -86,19 +64,11 @@ The `^build` syntax means "build my dependencies first." This ensures packages a
 }
 ```
 
-<br />
-
 By excluding test files and coverage reports from build inputs, we avoid rebuilding packages when only tests change. This seemingly small optimization saves significant time across the full repository.
-
-<br />
 
 ### 3. Package Boundaries
 
-<br />
-
 One of Turborepo's powerful features is boundary enforcement:
-
-<br />
 
 ```json
 {
@@ -124,27 +94,17 @@ One of Turborepo's powerful features is boundary enforcement:
 }
 ```
 
-<br />
-
 This configuration enforces architectural rules:
 
 - Database packages can't depend on UI or AI packages
 - API packages are pure logic, no UI dependencies
 - UI packages don't directly depend on apps
 
-<br />
-
 When someone accidentally imports a UI component into a database package, `turbo boundaries` catches it immediately.
-
-<br />
 
 ## Real Performance Numbers
 
-<br />
-
 Before and after Turborepo optimization:
-
-<br />
 
 | Operation           | Before | After  | Improvement |
 | ------------------- | ------ | ------ | ----------- |
@@ -154,19 +114,11 @@ Before and after Turborepo optimization:
 | Test (affected)     | 8m     | 45s    | 91%         |
 | Dev startup         | 90s    | 15s    | 83%         |
 
-<br />
-
 The key insight: Turborepo's value isn't in the first run—it's in every subsequent run. Most of your development time is incremental, not from-scratch.
-
-<br />
 
 ## Package-Level Configuration
 
-<br />
-
 Each package has its own `turbo.json` that extends the root:
-
-<br />
 
 ```json
 // packages/db/turbo.json
@@ -183,33 +135,19 @@ Each package has its own `turbo.json` that extends the root:
 }
 ```
 
-<br />
-
 This allows packages to declare their specific environment variable dependencies. When `DATABASE_URL` changes, only packages that depend on it rebuild.
-
-<br />
 
 ## The Feedback Loop Impact
 
-<br />
-
 Fast builds enable a different kind of development:
-
-<br />
 
 1. **Experiment freely**: Quick validation means you try more ideas
 2. **Catch errors early**: Run `bun run check-types` after every significant change
 3. **Stay in flow**: No 10-minute builds breaking your concentration
 4. **Review faster**: CI completes in minutes, not hours
 
-<br />
-
 The mantra we've adopted: **If verification takes less than 30 seconds, you'll do it constantly. If it takes more than 5 minutes, you'll skip it.**
 
-<br />
-
 Turborepo puts most verifications in that under-30-second category.
-
-<br />
 
 _Next up in Part 4: TypeScript strict mode as your first line of defense._

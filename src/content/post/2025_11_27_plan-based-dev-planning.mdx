@@ -11,34 +11,20 @@ order: 2
 
 _This is Part 2 of a series on plan-based development with Claude Code. Today we explore why writing the plan before the code changes everything._
 
-<br />
-
 ## The Problem with "Just Start Coding"
 
-<br />
-
 When faced with a complex feature request, the instinct is to dive straight into code. Create a branch, start typing, and figure it out as you go. This approach has serious downsides:
-
-<br />
 
 - **Hidden complexity surfaces late**: You discover architectural issues after you've already built the scaffolding
 - **Context switching**: You constantly pause coding to research, losing flow state
 - **Incomplete mental models**: Without a written plan, you hold everything in your head—and drop things
 - **Poor communication**: Teammates can't review your approach until they see the code
 
-<br />
-
 ## The Solution: Plans as First-Class Artifacts
-
-<br />
 
 We adopted a practice where every significant feature starts with a markdown planning document. Before writing a single line of implementation code, we write the plan.
 
-<br />
-
 Here's an example from our `plans/` directory structure:
-
-<br />
 
 ```
 plans/
@@ -51,15 +37,9 @@ plans/
 └── ... (65+ planning documents)
 ```
 
-<br />
-
 ## What Makes a Good Plan Document
 
-<br />
-
 Our planning documents follow a consistent structure:
-
-<br />
 
 ```markdown
 # Feature: [Name]
@@ -92,26 +72,16 @@ Key architectural choices and trade-offs.
 Tracking completion of each phase.
 ```
 
-<br />
-
 ## The Plan as a Living Document
 
-<br />
-
 The magic happens when plans become living documents. As we implement:
-
-<br />
 
 1. **Check off completed steps** - Creates visible progress
 2. **Add discoveries** - Document unexpected issues as they arise
 3. **Update decisions** - When you pivot, record why
 4. **Link to commits** - Connect plans to actual code changes
 
-<br />
-
 Here's a real example from our Effect TS integration plan:
-
-<br />
 
 ```markdown
 ## Migration Strategy
@@ -136,15 +106,9 @@ Here's a real example from our Effect TS integration plan:
 3. [ ] Add runtime middleware
 ```
 
-<br />
-
 ## Benefits We've Observed
 
-<br />
-
 After six months of plan-based development:
-
-<br />
 
 **For individuals:**
 
@@ -152,15 +116,11 @@ After six months of plan-based development:
 - Easier to resume work after context switches
 - Better at estimating complexity (plans expose hidden work)
 
-<br />
-
 **For teams:**
 
 - Code reviews are faster—reviewers understand intent
 - Onboarding is easier—new devs read plans to understand features
 - Post-mortems are richer—we have documented decision trails
-
-<br />
 
 **For the codebase:**
 
@@ -168,24 +128,14 @@ After six months of plan-based development:
 - Better documentation (plans often become README content)
 - Fewer "I don't know why this works this way" mysteries
 
-<br />
-
 ## When to Skip the Plan
 
-<br />
-
 Not everything needs a formal plan. Quick guidelines:
-
-<br />
 
 - **Plan needed**: Multiple packages affected, new patterns introduced, significant architectural decisions
 - **Plan optional**: Single file changes, bug fixes with obvious solutions, dependency updates
 - **Skip the plan**: Typo fixes, formatting changes, configuration tweaks
 
-<br />
-
 The key insight: The time spent planning is almost always recovered through faster implementation and fewer revision cycles.
-
-<br />
 
 _Next up in Part 3: How Turborepo orchestrates complexity and makes our 60+ package monorepo manageable._

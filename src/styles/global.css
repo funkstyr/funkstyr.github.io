@@ -1,7 +1,7 @@
-/** biome-ignore-all lint/suspicious/noUnknownAtRules: major bump */
 /** biome-ignore-all lint/complexity/noImportantStyles: needed to defeat Tailwind utility specificity in the reduced-motion safeguard */
 @import "tailwindcss";
 @import "tw-animate-css";
+@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 

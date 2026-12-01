@@ -11,15 +11,9 @@ order: 13
 
 _This is Part 13 of our series on plan-based development with Claude Code. Today we explore how to build AI tools systematically when you have dozens of them across multiple domain packages._
 
-<br />
-
 ## The Challenge: AI Tools at Scale
 
-<br />
-
 When you have one or two AI tools, you can get away with ad-hoc patterns. Copy some code, tweak the schema, ship it. But what happens when you have 70+ tools across 14 domain packages?
-
-<br />
 
 In our monorepo, we have:
 
@@ -29,19 +23,11 @@ In our monorepo, we have:
 - `@bts/audience-ai` - Audience targeting tools
 - Plus 10 more domain-specific AI packages
 
-<br />
-
 Without systematic patterns, this becomes unmaintainable. Every tool would have slightly different result structures, error handling, and testing approaches.
-
-<br />
 
 ## The Solution: Standardized Tool Architecture
 
-<br />
-
 We developed a layered architecture:
-
-<br />
 
 ```
 @bts/core-ai           # Shared utilities for all tools
@@ -61,15 +47,9 @@ We developed a layered architecture:
 └── handlers/               # Chat streaming handlers
 ```
 
-<br />
-
 ## The Tool Result Contract
 
-<br />
-
 Every tool returns the same structure:
-
-<br />
 
 ```typescript
 // @bts/core-ai/tools/tool-result.ts
@@ -93,23 +73,15 @@ export function toolError(reason: string): ToolResult<never> {
 }
 ```
 
-<br />
-
 Why this matters:
 
 - LLMs always know what to expect from tool calls
 - UI components render any tool result consistently
 - Error handling is predictable across 70+ tools
 
-<br />
-
 ## Anatomy of a Tool
 
-<br />
-
 Here's a real tool from our codebase:
-
-<br />
 
 ```typescript
 // packages/project-ai/src/tools/recent-projects/recent-projects-tool.ts
@@ -175,11 +147,7 @@ export const recentProjectsTool = (params: { sessionToken: string }) => ({
 });
 ```
 
-<br />
-
 Key patterns:
-
-<br />
 
 1. **Tool factory pattern**: Tools are functions that accept context and return the definition. This enables per-request context injection.
 
@@ -187,15 +155,9 @@ Key patterns:
 
 3. **Consistent result structure**: Status, reason/summary, and typed data.
 
-<br />
-
 ## The Export Pattern
 
-<br />
-
 Every domain package has an `index.ts` that exports tools consistently:
-
-<br />
 
 ```typescript
 // packages/project-ai/src/tools/index.ts
@@ -224,11 +186,7 @@ export type ProjectToolName =
   (typeof PROJECT_TOOL_NAMES)[keyof typeof PROJECT_TOOL_NAMES];
 ```
 
-<br />
-
 The `PROJECT_TOOL_NAMES` object enables type-safe tool configuration:
-
-<br />
 
 ```typescript
 const allowedTools: ProjectToolName[] = [
@@ -238,15 +196,9 @@ const allowedTools: ProjectToolName[] = [
 // TypeScript catches typos!
 ```
 
-<br />
-
 ## Code Generation: `turbo gen tool`
 
-<br />
-
 Creating tools manually is error-prone. We use generators:
-
-<br />
 
 ```bash
 turbo gen tool \
@@ -257,8 +209,6 @@ turbo gen tool \
   -a "false"
 ```
 
-<br />
-
 Parameters:
 
 - **domain**: Which AI package
@@ -266,8 +216,6 @@ Parameters:
 - **description**: LLM-visible description
 - **hasArtifact**: Create streaming artifact for UI updates
 - **isGenerator**: Use generator function for progress streaming
-
-<br />
 
 The generator creates the full structure:
 
@@ -278,15 +226,9 @@ packages/project-ai/src/tools/archive-project/
 └── index.ts
 ```
 
-<br />
-
 ## Generator Functions for Streaming
 
-<br />
-
 Long-running tools use generator functions to stream progress:
-
-<br />
 
 ```typescript
 export const analyzeDataTool = (params: { sessionToken: string }) => ({
@@ -310,19 +252,11 @@ export const analyzeDataTool = (params: { sessionToken: string }) => ({
 });
 ```
 
-<br />
-
 The UI receives each `yield` as a streaming update.
-
-<br />
 
 ## Composing Tools into Agents
 
-<br />
-
 Individual tools become powerful when composed:
-
-<br />
 
 ```typescript
 // packages/project-ai/src/agents/project-orchestrator.ts
@@ -353,19 +287,11 @@ to show what's active. If they want details, use getProjectInfo.`,
 };
 ```
 
-<br />
-
 ## Testing AI Tools
-
-<br />
 
 Tools need two types of tests:
 
-<br />
-
 ### Unit Tests: Logic and Structure
-
-<br />
 
 ```typescript
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -411,15 +337,9 @@ describe("recentProjectsTool", () => {
 });
 ```
 
-<br />
-
 ### Evals: Output Quality
 
-<br />
-
 For testing that AI uses tools correctly (covered in Part 8):
-
-<br />
 
 ```typescript
 evalite("Project Agent Tool Selection", {
@@ -435,15 +355,9 @@ evalite("Project Agent Tool Selection", {
 });
 ```
 
-<br />
-
 ## The Development Workflow
 
-<br />
-
 When adding a new AI capability:
-
-<br />
 
 1. **Generate the scaffold**:
 
@@ -468,11 +382,7 @@ When adding a new AI capability:
 
 7. **Write evals** for user-facing AI behavior
 
-<br />
-
 ## Benefits of This Architecture
-
-<br />
 
 **Consistency**: Any developer can understand any tool. The pattern is identical.
 
@@ -484,50 +394,30 @@ When adding a new AI capability:
 
 **Scalability**: Adding tool #71 is as easy as tool #1.
 
-<br />
-
 ## What We Learned
-
-<br />
 
 **1. Invest in shared utilities early**
 
 Creating `@bts/core-ai` with `ToolResult`, error handlers, and wrappers paid off immediately.
 
-<br />
-
 **2. Zod descriptions matter**
 
 The `.describe()` calls on schema fields directly influence how well the LLM uses your tools.
-
-<br />
 
 **3. Tool names should be verbs**
 
 `createProject` not `projectCreator`. `getRecentProjects` not `recentProjectsFetcher`. LLMs reason better about actions.
 
-<br />
-
 **4. Generator functions for anything over 2 seconds**
 
 Users abandon tools that appear frozen. Streaming progress keeps them engaged.
 
-<br />
-
 ---
-
-<br />
 
 _This architecture transforms AI tool development from artisanal one-offs to systematic production. When you need to build dozens of tools, having generators, shared types, and consistent patterns isn't optional - it's essential._
 
-<br />
-
 ---
 
-<br />
-
 _This concludes our 13-part series on plan-based development with Claude Code. From planning documents to TypeScript strict mode, from Turborepo caching to AI tool testing with Evalite, we've covered the complete workflow that enables sustainable velocity in a large monorepo._
-
-<br />
 
 _The principles compound: write before you code, verify continuously, trust your type system, leverage AI assistance. Each practice reinforces the others, creating a development workflow that's faster and more reliable than traditional approaches._

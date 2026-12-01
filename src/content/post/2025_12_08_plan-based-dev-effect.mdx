@@ -11,34 +11,20 @@ order: 12
 
 _This is Part 12 of our series on plan-based development with Claude Code. Today we explore Effect TS - how structured errors and dependency injection make services maintainable at scale._
 
-<br />
-
 ## Why Effect TS?
 
-<br />
-
 When your monorepo grows to 60+ packages with complex service interactions, traditional error handling breaks down:
-
-<br />
 
 - `try/catch` everywhere, catching `unknown` errors with no type information
 - Promise chains that lose error context
 - Mock-heavy tests because services are tightly coupled
 - Runtime errors that could have been caught at compile time
 
-<br />
-
 Effect TS addresses these by making errors first-class citizens and providing compile-time dependency injection.
-
-<br />
 
 ## Type-Safe Errors with TaggedError
 
-<br />
-
 Effect uses `Data.TaggedError` to create discriminated union types:
-
-<br />
 
 ```typescript
 import { Data } from "effect";
@@ -63,11 +49,7 @@ export class UnauthorizedError extends Data.TaggedError("UnauthorizedError")<{
 }> {}
 ```
 
-<br />
-
 The magic is the `_tag` property. When a function returns `Effect<A, NotFoundError | ValidationError>`, TypeScript knows exactly which errors are possible. Pattern matching is exhaustive:
-
-<br />
 
 ```typescript
 Effect.catchTag("NotFoundError", (error) =>
@@ -76,19 +58,11 @@ Effect.catchTag("NotFoundError", (error) =>
 );
 ```
 
-<br />
-
 No more `catch (e: unknown)` guessing games.
-
-<br />
 
 ## Services with Dependency Injection
 
-<br />
-
 Services are defined as interfaces, then tagged for injection:
-
-<br />
 
 ```typescript
 import { Context, Effect, Layer } from "effect";
@@ -110,11 +84,7 @@ export class Database extends Context.Tag("@bts/db/Database")<
 >() {}
 ```
 
-<br />
-
 Now any effect can request the Database service:
-
-<br />
 
 ```typescript
 const getTodos = Effect.gen(function* () {
@@ -124,19 +94,11 @@ const getTodos = Effect.gen(function* () {
 });
 ```
 
-<br />
-
 The type signature is explicit: `Effect<Todo[], DatabaseQueryError, Database>`. The third type parameter tells you this effect requires a `Database` service to run.
-
-<br />
 
 ## Layer Composition
 
-<br />
-
 Layers wire services together:
-
-<br />
 
 ```typescript
 // Create database layer from connection string
@@ -166,11 +128,7 @@ export const DatabaseLive = (connectionString: string) =>
   );
 ```
 
-<br />
-
 Layers compose with `Layer.mergeAll`:
-
-<br />
 
 ```typescript
 export const CoreLayer = Layer.mergeAll(
@@ -180,19 +138,11 @@ export const CoreLayer = Layer.mergeAll(
 );
 ```
 
-<br />
-
 The dependency graph is explicit. LogService depends on ConfigService - that's encoded in the types, not hidden in runtime behavior.
-
-<br />
 
 ## Repository Pattern
 
-<br />
-
 We use Effect for database repositories:
-
-<br />
 
 ```typescript
 export const TodoRepo = {
@@ -232,19 +182,11 @@ export const TodoRepo = {
 };
 ```
 
-<br />
-
 Every method has an explicit type: `Effect<Todo[], DatabaseQueryError, Database>` for `findAll`, or `Effect<Todo, DatabaseQueryError | RecordNotFoundError, Database>` for `update`.
-
-<br />
 
 ## Error Mapping to HTTP
 
-<br />
-
 Effect errors need to become HTTP responses. The `runEffect` function bridges this gap:
-
-<br />
 
 ```typescript
 export const mapErrorToORPC = (error: unknown): ORPCError => {
@@ -303,11 +245,7 @@ export const runEffect = async <A, E>(
 };
 ```
 
-<br />
-
 Usage in route handlers:
-
-<br />
 
 ```typescript
 import { runEffect } from "@bts/api-base/effect";
@@ -321,19 +259,11 @@ handler: async ({ input }) => {
 };
 ```
 
-<br />
-
 `RecordNotFoundError` automatically becomes a 404. `ValidationError` becomes a 400. The mapping is centralized and consistent.
-
-<br />
 
 ## Testing with Mock Layers
 
-<br />
-
 Testing is where Effect shines. No need for dependency injection frameworks or complex mocking:
-
-<br />
 
 ```typescript
 describe("EmailService", () => {
@@ -372,8 +302,6 @@ describe("EmailService", () => {
 });
 ```
 
-<br />
-
 Key patterns:
 
 - `Layer.succeed()` creates a layer with a mock implementation
@@ -381,15 +309,9 @@ Key patterns:
 - `Effect.runPromiseExit()` gives you the full Exit for inspection
 - No global state, no cleanup needed
 
-<br />
-
 ## Concurrency Control
 
-<br />
-
 Effect has built-in concurrency primitives:
-
-<br />
 
 ```typescript
 const sendBulkEmails = (recipients: Recipient[]) =>
@@ -400,15 +322,9 @@ const sendBulkEmails = (recipients: Recipient[]) =>
   );
 ```
 
-<br />
-
 ## Retry Logic
 
-<br />
-
 Automatic retries with configurable schedules:
-
-<br />
 
 ```typescript
 const generateWithRetry = (prompt: string) =>
@@ -421,15 +337,9 @@ const generateWithRetry = (prompt: string) =>
   );
 ```
 
-<br />
-
 ## When to Use Effect
 
-<br />
-
 Effect adds complexity. Use it when:
-
-<br />
 
 **Good fit:**
 
@@ -438,56 +348,34 @@ Effect adds complexity. Use it when:
 - Services with complex dependencies
 - Operations requiring concurrency control
 
-<br />
-
 **Overkill:**
 
 - Simple CRUD with straightforward error handling
 - Pure utility functions
 - UI components
 
-<br />
-
 ## Gradual Adoption
 
-<br />
-
 You don't need to Effect-ify everything at once:
-
-<br />
 
 1. **Start with new services**: Write new database services with Effect
 2. **Add error types**: Define TaggedErrors for your domain
 3. **Use `runEffect` at boundaries**: Bridge to existing Promise-based code
 4. **Expand as needed**: Convert existing services when you touch them
 
-<br />
-
 ## The Payoff
 
-<br />
-
 After six months with Effect:
-
-<br />
 
 - **Fewer runtime errors**: Type-checked error handling catches issues at compile time
 - **Better testing**: Mock layers are trivial to compose
 - **Clearer contracts**: Service interfaces are explicit about errors
 - **Centralized error mapping**: One place to handle HTTP error codes
 
-<br />
-
 The learning curve is real, but the maintenance benefits compound over time.
-
-<br />
 
 ---
 
-<br />
-
 _Effect TS makes errors and dependencies explicit. In a monorepo with complex service interactions, this explicitness prevents entire categories of bugs._
-
-<br />
 
 _Next up in Part 13: AI tool development - building 70+ tools across 14 domain packages with consistent patterns._

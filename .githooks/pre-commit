@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+# Fast pre-commit gate: lint + TypeScript. The full `bun run check`
+# (adds astro check + knip) runs in CI. Skip once with `git commit --no-verify`.
+set -e
+bun run lint
+bun run type-check

@@ -38,6 +38,7 @@ bun run clean            # Clean node_modules
 - **Post identifier**: Use `post.id` (not `post.slug`) to reference post identifiers
 - **Series**: A second collection, `series` (`src/content/series/*.md`), holds named multi-part series (`title`, `heading`, `description`). Posts join via `series: <series-id>` (a typed `reference("series")`) and are sequenced by their `order` field. Helpers live in `src/utils/post.ts`: `getSeriesPosts`, `getSeriesContext` (part number + within-series prev/next, used by `BlogPost.astro` → `SeriesNav`), and `getRelatedPosts` (shared-tag ranking, used by `RelatedPosts.astro`). Don't reintroduce the old stringly-typed `subtitle: "… · Part N"` convention for series — derive the label from the series reference.
 - **Rendering content**: Use `render(entry)` from `astro:content`, not `entry.render()`:
+
 ```typescript
 import { render } from "astro:content";
 const { Content, headings, remarkPluginFrontmatter } = await render(entry);
@@ -89,11 +90,13 @@ const { Content, headings, remarkPluginFrontmatter } = await render(entry);
 The resume uses a centralized data architecture with a single source of truth:
 
 **Data File:** `src/data/resume.ts`
+
 - Contains all resume content: contact info, experience, education, projects, skills, and summary
 - Both `/resume` and `/resume/print` pages import from this file
 - Update content once, changes reflect on both pages automatically
 
 **Data Types:**
+
 - `ContactInfo` - name, email, LinkedIn, location, current company
 - `Experience[]` - job positions with company, title, dates, achievements, skills
 - `Education[]` - degrees and institutions with optional logo
@@ -102,10 +105,12 @@ The resume uses a centralized data architecture with a single source of truth:
 - `ResumeSummary` - short version (web About section) and detailed version (print Professional Summary)
 
 **Helper Functions:**
+
 - `getResumeView(target)` - returns a `ResumeView` with `contact` and ordered, filtered `sections` for `"web"` or `"print"`. Both resume pages iterate `view.sections` and switch on `section.kind`. Per-target inclusion / order / filtering rules live in this one function.
 - `getSocialLink(platform)` / `getSocialUrls()` / `getAllSkills()` - helpers used by `ProfileHeader`, `Footer`, and the schema components
 
 **Print/PDF Version (`/resume/print`):**
+
 - ATS-friendly format: single-column, no graphics, standard fonts (Arial)
 - Excludes: About section, Projects section, experiences marked `excludeFromPrint` — encoded in `getResumeView("print")`
 - Uses `<style is:global>` to ensure styles apply to html/body elements
@@ -114,6 +119,7 @@ The resume uses a centralized data architecture with a single source of truth:
 **To exclude an experience from PDF:** Add `excludeFromPrint: true` to the experience object in `src/data/resume.ts`
 
 **To add a new experience:**
+
 ```typescript
 // In src/data/resume.ts, add to the experience array:
 {
@@ -141,14 +147,17 @@ The resume uses a centralized data architecture with a single source of truth:
 ### Component Patterns
 
 **Polymorphic Components:** Several components use Astro's `Polymorphic` type to allow dynamic HTML tag selection:
+
 ```astro
 // Card.astro, Button.astro, ProjectCard.astro
 const { as: Tag = "div", ...props } = Astro.props;
 <Tag {...props}>...</Tag>
 ```
+
 Usage: `<Card as='a' href={...} />` renders as anchor, `<Card />` renders as div.
 
 **Spread Props Pattern:** Components extract known props and spread the rest for HTML attributes:
+
 ```astro
 const { class: className, title, ...rest } = Astro.props;
 <Tag class={className} {...rest}>
@@ -157,6 +166,7 @@ const { class: className, title, ...rest } = Astro.props;
 **Named Slots:** Components support optional icon slots (`icon`, `icon-before`, `icon-after`) for flexible composition.
 
 **Recursive Components:** Use `<Astro.self>` for recursive rendering (see `TOCHeading.astro` for hierarchical headings):
+
 ```astro
 {subheadings.map((subheading) => <Astro.self heading={subheading} />)}
 ```
@@ -164,13 +174,18 @@ const { class: className, title, ...rest } = Astro.props;
 ### Image Handling
 
 **Dynamic Image Imports:** Card and ProjectCard components use `import.meta.glob` for runtime image validation:
+
 ```typescript
-const images = import.meta.glob<{ default: ImageMetadata }>("/src/assets/*.{jpeg,jpg,png,gif}");
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/*.{jpeg,jpg,png,gif}",
+);
 ```
+
 - Throws build-time error if image path doesn't exist
 - Used for company logos, project images, education logos
 
 **Image Loading Priority:**
+
 - `loading='eager'` + `fetchpriority='high'` for above-fold images (avatar, blog hero)
 - Default lazy loading for below-fold content
 
@@ -178,15 +193,17 @@ const images = import.meta.glob<{ default: ImageMetadata }>("/src/assets/*.{jpeg
 
 ### Search
 
-**Pagefind:** Static full-text search over blog posts. The index is generated *after* `astro build` — the `build` script is `astro build && pagefind --site dist`, writing to `dist/pagefind/`. `BlogPost.astro`'s `<article>` carries `data-pagefind-body`, which scopes the index to post content only (Pagefind ignores pages without that attribute); the in-post `SeriesNav` is marked `data-pagefind-ignore`. The search box (`components/blog/Search.astro`) loads Pagefind's Default UI and re-inits on `astro:page-load` for View Transitions. Search only returns results in the built/preview site, **not** in `astro dev` (no index yet).
+**Pagefind:** Static full-text search over blog posts. The index is generated _after_ `astro build` — the `build` script is `astro build && pagefind --site dist`, writing to `dist/pagefind/`. `BlogPost.astro`'s `<article>` carries `data-pagefind-body`, which scopes the index to post content only (Pagefind ignores pages without that attribute); the in-post `SeriesNav` is marked `data-pagefind-ignore`. The search box (`components/blog/Search.astro`) loads Pagefind's Default UI and re-inits on `astro:page-load` for View Transitions. Search only returns results in the built/preview site, **not** in `astro dev` (no index yet).
 
 ### Icon Usage
 
 **Astro Icon Component:** Uses `@iconify-json/tabler` icons:
+
 ```astro
 import { Icon } from "astro-icon/components";
 <Icon size='24' name='tabler:brand-linkedin' aria-hidden='true' />
 ```
+
 - Always pair decorative icons with `aria-hidden='true'`
 - Use `sr-only` span for screen reader text on icon-only buttons
 
@@ -195,6 +212,7 @@ import { Icon } from "astro-icon/components";
 ### Theme / Dark Mode
 
 **Implementation:** `src/utils/theme.ts` is the deep module — exports `Theme`, `resolveTheme`, `getCurrentTheme`, `applyTheme`, `setTheme`, `toggleTheme`, and the `THEME_STORAGE_KEY` / `THEME_CHANGE_EVENT` constants. Callers:
+
 - `BaseLayout.astro` runs an inline no-flash script in `<head>` to apply the theme before paint. The script cannot import modules; it must stay in sync with `resolveTheme` + `applyTheme`.
 - `ThemeProvider.astro` (end of body) re-applies the theme on `astro:after-swap` and follows system pref changes when the user hasn't picked.
 - `Header.astro` toggle button calls `toggleTheme()` directly.
@@ -202,6 +220,7 @@ import { Icon } from "astro-icon/components";
 - A `theme-change` `CustomEvent` is dispatched on user toggle for any external listeners.
 
 **CSS Variables:** Defined in `global.css` using HSL format:
+
 - Light mode in `:root`, dark mode overrides in `.dark`
 - Variables: `--background`, `--foreground`, `--primary`, `--muted`, `--border`, etc.
 
@@ -210,6 +229,7 @@ import { Icon } from "astro-icon/components";
 ### SEO Patterns
 
 **BaseHead.astro** handles all meta tags:
+
 - Canonical URL from `Astro.url.pathname` + `Astro.site`
 - OpenGraph image: an explicit `ogImage` prop wins; otherwise BaseHead maps the
   pathname to a build-time card via `ogSlugForPathname()` (see Dynamic OG Images)
@@ -227,6 +247,7 @@ add an entry to `getStaticPaths` in the endpoint AND a pathname branch in
 `ogSlugForPathname()` so the two stay in sync.
 
 **JSON-LD Schemas:**
+
 - `JsonLd.astro` - Person schema with skills, job title, social profiles
 - `BlogPostSchema.astro` - BlogPosting schema with keywords from tags
 - `ResumeSchema.astro` - Person schema with experience as OrganizationRole, education as alumniOf
@@ -237,6 +258,7 @@ All schemas use `set:html` with `JSON.stringify()`. Multiple schema scripts can 
 ### Utility Functions
 
 **`src/utils/tailwind.ts`** - Class merging:
+
 ```typescript
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -254,6 +276,7 @@ export function cn(...inputs: ClassValue[]) {
 **`src/utils/pagination.ts`** - `buildPaginationLinks(page, itemNoun)` builds prev/next props for `Paginator.astro` from an Astro `Page`. Used by `blog/[...page].astro` and `tags/[tag]/[...page].astro`.
 
 **`src/utils/post.ts`** - Post collection management:
+
 - `getAllPosts()` - Fetches posts, filters drafts in production
 - `sortMDByDate()` - Sorts by date (uses `updatedDate` if available), then by `order` field for same-day posts
 - `getUniqueTags()` / `getUniqueTagsWithCount()` - Tag extraction utilities
@@ -262,6 +285,7 @@ export function cn(...inputs: ClassValue[]) {
 ### Accessibility Patterns
 
 **Skip Links:** Present in Header and Resume pages:
+
 ```astro
 <a href='#content' class='sr-only focus:not-sr-only focus:block focus:static focus:z-50 focus:p-4'>
   Skip to content
@@ -286,19 +310,19 @@ This project uses Claude Code with skills, hooks, and an LSP layer wired in `.cl
 
 Skills activate automatically based on conversation context. The project ships these in `.claude/skills/`:
 
-| Skill | Activates When |
-|-------|----------------|
-| `house-style` | Writing or refactoring code in this repo — Astro components, polymorphic patterns, Tailwind, content collections |
-| `diagnose` | Bugs, perf regressions, "debug this", "something is broken/throwing/failing" |
-| `pr-review` | Reviewing the current branch before push ("review my branch", "code review this") |
-| `pr-review-pr` | Reviewing an open GitHub PR via `gh pr diff` |
-| `pr-ready` | Pre-PR merge-ready gate (lint + types + clean rebase) |
-| `prototype` | Throwaway design/state exploration before committing to an approach |
-| `grill-me` / `grill-with-docs` | Stress-test a plan; the `-with-docs` variant updates `CONTEXT.md` / ADRs inline |
-| `improve-codebase-architecture` | Find refactoring/deepening opportunities |
-| `triage` / `to-issues` / `to-prd` | Issue workflow (GitHub via `gh`) |
-| `caveman` | Ultra-compressed reply mode |
-| `zoom-out` / `write-a-skill` / `setup-matt-pocock-skills` | Meta / authoring |
+| Skill                                                     | Activates When                                                                                                   |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `house-style`                                             | Writing or refactoring code in this repo — Astro components, polymorphic patterns, Tailwind, content collections |
+| `diagnose`                                                | Bugs, perf regressions, "debug this", "something is broken/throwing/failing"                                     |
+| `pr-review`                                               | Reviewing the current branch before push ("review my branch", "code review this")                                |
+| `pr-review-pr`                                            | Reviewing an open GitHub PR via `gh pr diff`                                                                     |
+| `pr-ready`                                                | Pre-PR merge-ready gate (lint + types + clean rebase)                                                            |
+| `prototype`                                               | Throwaway design/state exploration before committing to an approach                                              |
+| `grill-me` / `grill-with-docs`                            | Stress-test a plan; the `-with-docs` variant updates `CONTEXT.md` / ADRs inline                                  |
+| `improve-codebase-architecture`                           | Find refactoring/deepening opportunities                                                                         |
+| `triage` / `to-issues` / `to-prd`                         | Issue workflow (GitHub via `gh`)                                                                                 |
+| `caveman`                                                 | Ultra-compressed reply mode                                                                                      |
+| `zoom-out` / `write-a-skill` / `setup-matt-pocock-skills` | Meta / authoring                                                                                                 |
 
 Built-in Claude Code skills (`run`, `verify`, `simplify`, `loop`, `schedule`, `update-config`, etc.) are also available.
 
@@ -322,6 +346,7 @@ If either fails, the hook exits 2 and Claude must address it before stopping. Ru
 
 1. Create file in `src/content/post/` with naming: `YYYY_MM_DD_post-slug.mdx`
 2. Include required frontmatter:
+
 ```yaml
 ---
 title: "Post Title"
@@ -330,11 +355,13 @@ publishDate: "2026-05-20"
 tags: ["tag1", "tag2"]
 ---
 ```
+
 3. Run `bun run build` to verify content schema validation.
 
 ### Pagination Patterns
 
 **Blog Archive** (`src/pages/blog/[...page].astro`):
+
 ```typescript
 export const getStaticPaths = (async ({ paginate }) => {
   const allPosts = await getAllPosts();
@@ -344,28 +371,30 @@ export const getStaticPaths = (async ({ paginate }) => {
 ```
 
 **Tag Pagination** (`src/pages/tags/[tag]/[...page].astro`):
+
 - Creates paginated routes for each unique tag
 - Uses `flatMap` to generate all tag + page combinations
 
 **PaginationLink Type:**
+
 ```typescript
 type PaginationLink = {
   url: string;
-  text?: string;    // Display text
+  text?: string; // Display text
   srLabel?: string; // Screen reader label
 };
 ```
 
 ## Naming Conventions
 
-| Type | Convention | Example |
-|------|------------|---------|
-| Components | PascalCase | `PostPreview.astro` |
-| Utilities | camelCase | `getFormattedDate()` |
-| CSS classes | kebab-case | `sr-only`, `data-theme` |
-| Analytics events | snake_case | `blog_scroll_depth` |
-| Data attributes | kebab-case | `data-astro-prefetch` |
-| Blog post files | `YYYY_MM_DD_slug.mdx` | `2025_01_15_my-post.mdx` |
+| Type             | Convention            | Example                  |
+| ---------------- | --------------------- | ------------------------ |
+| Components       | PascalCase            | `PostPreview.astro`      |
+| Utilities        | camelCase             | `getFormattedDate()`     |
+| CSS classes      | kebab-case            | `sr-only`, `data-theme`  |
+| Analytics events | snake_case            | `blog_scroll_depth`      |
+| Data attributes  | kebab-case            | `data-astro-prefetch`    |
+| Blog post files  | `YYYY_MM_DD_slug.mdx` | `2025_01_15_my-post.mdx` |
 
 ## Important Notes
 

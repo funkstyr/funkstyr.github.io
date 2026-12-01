@@ -9,7 +9,7 @@ order: 6
 
 <hr />
 
-*This is Part 6 of a series on plan-based development with Claude Code. Today we explore how Claude Code becomes an integrated development partner.*
+_This is Part 6 of a series on plan-based development with Claude Code. Today we explore how Claude Code becomes an integrated development partner._
 
 <br />
 
@@ -22,6 +22,7 @@ Claude Code isn't a chatbot you occasionally ask questions. It's an integrated d
 <br />
 
 The difference is profound:
+
 - **Chat**: "How do I add a new route in Express?"
 - **Claude Code**: "Add a new protected route for user preferences following our existing patterns in `@bts/api`"
 
@@ -63,6 +64,7 @@ When planning a new feature:
 <br />
 
 This triggers a structured research process:
+
 1. Searches for existing notification patterns
 2. Reviews the current architecture
 3. Identifies affected packages
@@ -85,6 +87,7 @@ Before committing:
 <br />
 
 This performs a comprehensive code review:
+
 - Checks for bugs and security issues
 - Validates TypeScript patterns
 - Ensures consistency with repo conventions
@@ -104,11 +107,13 @@ Unlike commands that you invoke explicitly, skills activate automatically based 
 # .claude/skills/type-safety/SKILL.md
 
 ## When to Activate
+
 - Questions about TypeScript errors
 - Code with type assertions or `any`
 - Discussions of validation or schemas
 
 ## Guidance
+
 - Prefer Zod schemas over manual type guards
 - Use branded types for IDs
 - Validate at system boundaries
@@ -196,4 +201,4 @@ The cognitive load shifts from "how do I do this?" to "is this the right approac
 
 <br />
 
-*Next up in Part 7: Putting it all together - the virtuous cycle and lessons learned from six months of this workflow.*
+_Next up in Part 7: Putting it all together - the virtuous cycle and lessons learned from six months of this workflow._

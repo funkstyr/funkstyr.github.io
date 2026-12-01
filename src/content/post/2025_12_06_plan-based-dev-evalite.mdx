@@ -9,7 +9,7 @@ order: 8
 
 <hr />
 
-*This is Part 8 of our series on plan-based development with Claude Code. Today we explore a paradigm shift: testing AI outputs with Evalite and why traditional unit tests don't cut it for LLM-powered features.*
+_This is Part 8 of our series on plan-based development with Claude Code. Today we explore a paradigm shift: testing AI outputs with Evalite and why traditional unit tests don't cut it for LLM-powered features._
 
 <br />
 
@@ -211,7 +211,8 @@ evalite("Survey Analysis Quality", {
   data: [
     {
       input: mockSurveyData.customerSatisfaction,
-      expected: "Analysis of customer satisfaction metrics with improvement suggestions",
+      expected:
+        "Analysis of customer satisfaction metrics with improvement suggestions",
     },
     {
       input: mockSurveyData.employeeEngagement,
@@ -232,7 +233,9 @@ evalite("Survey Analysis Quality", {
       name: "Contains Metrics",
       description: "Output should include percentages or numeric data",
       scorer: ({ output }) => {
-        const hasNumbers = /\d+%|\d+\.\d+|\d+ (respondents|participants)/.test(output);
+        const hasNumbers = /\d+%|\d+\.\d+|\d+ (respondents|participants)/.test(
+          output,
+        );
         return hasNumbers ? 1 : 0;
       },
     },
@@ -243,8 +246,8 @@ evalite("Survey Analysis Quality", {
       description: "Output should mention all input segments",
       scorer: ({ output, input }) => {
         const segments = input.segments || [];
-        const mentionsAllSegments = segments.every(seg =>
-          output.toLowerCase().includes(seg.toLowerCase())
+        const mentionsAllSegments = segments.every((seg) =>
+          output.toLowerCase().includes(seg.toLowerCase()),
         );
         return mentionsAllSegments ? 1 : 0;
       },
@@ -315,7 +318,7 @@ We added evals as a separate task in our monorepo:
       "dependsOn": ["^build"],
       "inputs": ["src/**/*.eval.ts", "src/__fixtures__/**"],
       "outputs": [".evalite/**"],
-      "cache": false  // AI outputs shouldn't be cached
+      "cache": false // AI outputs shouldn't be cached
     }
   }
 }
@@ -493,8 +496,8 @@ Some LLM APIs support temperature and seed parameters. Use them for more consist
 ```typescript
 const result = await llm.complete({
   prompt: ANALYZE_PROMPT,
-  temperature: 0.1,  // Lower = more deterministic
-  seed: 42,          // Same seed = more reproducible
+  temperature: 0.1, // Lower = more deterministic
+  seed: 42, // Same seed = more reproducible
 });
 ```
 
@@ -526,13 +529,13 @@ Evalite represents a fundamental shift in how we think about testing:
 
 <br />
 
-| Traditional Tests | AI Evals |
-|------------------|----------|
-| Binary pass/fail | Continuous scores |
-| Exact matching | Semantic evaluation |
-| Deterministic | Probabilistic |
-| Fast (&lt;1ms) | Slower (API calls) |
-| Cache aggressively | Run fresh |
+| Traditional Tests  | AI Evals            |
+| ------------------ | ------------------- |
+| Binary pass/fail   | Continuous scores   |
+| Exact matching     | Semantic evaluation |
+| Deterministic      | Probabilistic       |
+| Fast (&lt;1ms)     | Slower (API calls)  |
+| Cache aggressively | Run fresh           |
 
 <br />
 
@@ -578,8 +581,8 @@ The goal isn't 100% scores—it's visibility into quality and confidence that pr
 
 <br />
 
-*Evalite completes our testing story - unit tests for logic, E2E tests for user journeys, and now evals for AI output quality. But there's more to the AI-assisted workflow than testing.*
+_Evalite completes our testing story - unit tests for logic, E2E tests for user journeys, and now evals for AI output quality. But there's more to the AI-assisted workflow than testing._
 
 <br />
 
-*Next up in Part 9: We'll dive deep into CLAUDE.md - the documentation format that teaches AI assistants how to work effectively in your specific codebase.*
+_Next up in Part 9: We'll dive deep into CLAUDE.md - the documentation format that teaches AI assistants how to work effectively in your specific codebase._

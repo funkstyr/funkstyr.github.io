@@ -9,7 +9,7 @@ order: 1
 
 <hr />
 
-*This is Part 1 of a series on plan-based development with Claude Code. We'll explore how combining planning documents, TypeScript, Turborepo, and AI assistance creates a development workflow that's faster and more reliable.*
+_This is Part 1 of a series on plan-based development with Claude Code. We'll explore how combining planning documents, TypeScript, Turborepo, and AI assistance creates a development workflow that's faster and more reliable._
 
 <br />
 
@@ -57,6 +57,7 @@ Not everything belongs in a package. Here's the framework we use:
 <br />
 
 **Extract when:**
+
 - **Shared across apps**: If both web and mobile need it, it's a package
 - **Independent testing valuable**: Complex logic that benefits from isolated unit tests
 - **Clear API boundary**: You can define what goes in and what comes out
@@ -66,6 +67,7 @@ Not everything belongs in a package. Here's the framework we use:
 <br />
 
 **Keep inline when:**
+
 - **App-specific**: Only one app uses it and always will
 - **Rapidly evolving**: The interface changes with every PR
 - **Tightly coupled**: It can't be understood without its surrounding context
@@ -118,4 +120,4 @@ What we discovered was that combining **plan-based development**, **aggressive t
 
 <br />
 
-*Next up in Part 2: We'll dive deep into plan-based development and how writing the plan before the code changes everything.*
+_Next up in Part 2: We'll dive deep into plan-based development and how writing the plan before the code changes everything._

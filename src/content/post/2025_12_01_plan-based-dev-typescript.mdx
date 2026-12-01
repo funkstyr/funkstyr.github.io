@@ -9,7 +9,7 @@ order: 4
 
 <hr />
 
-*This is Part 4 of a series on plan-based development with Claude Code. Today we explore why TypeScript strict mode accelerates rather than slows development.*
+_This is Part 4 of a series on plan-based development with Claude Code. Today we explore why TypeScript strict mode accelerates rather than slows development._
 
 <br />
 
@@ -141,6 +141,7 @@ bun run check && bun run check-types
 <br />
 
 This becomes muscle memory. The commands:
+
 - `check`: Runs oxlint for fast linting
 - `check-types`: Runs TypeScript compiler across all packages
 
@@ -156,17 +157,19 @@ Our package structure uses types to enforce boundaries:
 
 ```typescript
 // packages/api-base/src/procedures.ts
-export const protectedProcedure = baseProcedure.use(async ({ context, next }) => {
-  if (!context.session) {
-    throw new ORPCError("UNAUTHORIZED");
-  }
-  return next({
-    context: {
-      ...context,
-      session: context.session, // Now typed as non-null
-    },
-  });
-});
+export const protectedProcedure = baseProcedure.use(
+  async ({ context, next }) => {
+    if (!context.session) {
+      throw new ORPCError("UNAUTHORIZED");
+    }
+    return next({
+      context: {
+        ...context,
+        session: context.session, // Now typed as non-null
+      },
+    });
+  },
+);
 ```
 
 <br />
@@ -191,4 +194,4 @@ Strict typing pays dividends that compound over time:
 
 <br />
 
-*Next up in Part 5: Testing as a feedback loop - how we prioritize fast tests over comprehensive coverage.*
+_Next up in Part 5: Testing as a feedback loop - how we prioritize fast tests over comprehensive coverage._

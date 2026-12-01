@@ -9,7 +9,7 @@ order: 13
 
 <hr />
 
-*This is Part 13 of our series on plan-based development with Claude Code. Today we explore how to build AI tools systematically when you have dozens of them across multiple domain packages.*
+_This is Part 13 of our series on plan-based development with Claude Code. Today we explore how to build AI tools systematically when you have dozens of them across multiple domain packages._
 
 <br />
 
@@ -22,6 +22,7 @@ When you have one or two AI tools, you can get away with ad-hoc patterns. Copy s
 <br />
 
 In our monorepo, we have:
+
 - `@bts/project-ai` - 18 tools for project management
 - `@bts/results-ai` - 26+ tools for data analysis
 - `@bts/survey-ai` - Survey generation and analysis
@@ -77,9 +78,9 @@ export type ToolStatus = "success" | "error";
 
 export interface ToolResult<T = unknown> {
   status: ToolStatus;
-  reason?: string;    // Error explanation
-  summary?: string;   // Success description (1-2 sentences)
-  data?: T;           // Typed result data
+  reason?: string; // Error explanation
+  summary?: string; // Success description (1-2 sentences)
+  data?: T; // Typed result data
 }
 
 // Helper functions
@@ -95,6 +96,7 @@ export function toolError(reason: string): ToolResult<never> {
 <br />
 
 Why this matters:
+
 - LLMs always know what to expect from tool calls
 - UI components render any tool result consistently
 - Error handling is predictable across 70+ tools
@@ -258,6 +260,7 @@ turbo gen tool \
 <br />
 
 Parameters:
+
 - **domain**: Which AI package
 - **name**: Tool name in kebab-case
 - **description**: LLM-visible description
@@ -301,7 +304,7 @@ export const analyzeDataTool = (params: { sessionToken: string }) => ({
 
     yield {
       text: `Analysis complete: ${results.summary}`,
-      forceStop: true  // Signals completion
+      forceStop: true, // Signals completion
     };
   },
 });
@@ -327,7 +330,7 @@ Individual tools become powerful when composed:
 import {
   recentProjectsTool,
   createProjectTool,
-  getProjectInfoTool
+  getProjectInfoTool,
 } from "../tools";
 
 export const createProjectAgent = (params: AgentParams) => {
@@ -443,6 +446,7 @@ When adding a new AI capability:
 <br />
 
 1. **Generate the scaffold**:
+
    ```bash
    turbo gen tool
    ```
@@ -456,6 +460,7 @@ When adding a new AI capability:
 5. **Add to relevant agent** if needed for chat
 
 6. **Run checks**:
+
    ```bash
    bun run check-types
    bun run test --filter=@bts/{domain}-ai
@@ -513,7 +518,7 @@ Users abandon tools that appear frozen. Streaming progress keeps them engaged.
 
 <br />
 
-*This architecture transforms AI tool development from artisanal one-offs to systematic production. When you need to build dozens of tools, having generators, shared types, and consistent patterns isn't optional - it's essential.*
+_This architecture transforms AI tool development from artisanal one-offs to systematic production. When you need to build dozens of tools, having generators, shared types, and consistent patterns isn't optional - it's essential._
 
 <br />
 
@@ -521,8 +526,8 @@ Users abandon tools that appear frozen. Streaming progress keeps them engaged.
 
 <br />
 
-*This concludes our 13-part series on plan-based development with Claude Code. From planning documents to TypeScript strict mode, from Turborepo caching to AI tool testing with Evalite, we've covered the complete workflow that enables sustainable velocity in a large monorepo.*
+_This concludes our 13-part series on plan-based development with Claude Code. From planning documents to TypeScript strict mode, from Turborepo caching to AI tool testing with Evalite, we've covered the complete workflow that enables sustainable velocity in a large monorepo._
 
 <br />
 
-*The principles compound: write before you code, verify continuously, trust your type system, leverage AI assistance. Each practice reinforces the others, creating a development workflow that's faster and more reliable than traditional approaches.*
+_The principles compound: write before you code, verify continuously, trust your type system, leverage AI assistance. Each practice reinforces the others, creating a development workflow that's faster and more reliable than traditional approaches._

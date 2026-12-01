@@ -9,7 +9,7 @@ order: 9
 
 <hr />
 
-*This is Part 9 of our series on plan-based development with Claude Code. Today we dive into CLAUDE.md - the documentation format that bridges human knowledge and AI understanding.*
+_This is Part 9 of our series on plan-based development with Claude Code. Today we dive into CLAUDE.md - the documentation format that bridges human knowledge and AI understanding._
 
 <br />
 
@@ -42,6 +42,7 @@ The difference is stark:
 <br />
 
 **Without CLAUDE.md:**
+
 - Claude might use `ctx` as a variable name (common convention)
 - Suggests creating new files when editing existing ones would be better
 - Uses standard patterns that don't match your architecture
@@ -50,6 +51,7 @@ The difference is stark:
 <br />
 
 **With CLAUDE.md:**
+
 - Claude uses `context` because that's your convention
 - Knows to use `turbo gen` instead of manually creating files
 - Follows your Effect TS patterns and error handling conventions
@@ -73,7 +75,7 @@ Start with the commands developers (and AI) use constantly:
 
 <br />
 
-```markdown
+````markdown
 ## Commands
 
 ```bash
@@ -92,7 +94,9 @@ turbo gen package        # New package (interactive)
 turbo gen tool           # New AI tool (interactive)
 turbo gen component      # New UI component (interactive)
 ```
-```
+````
+
+````
 
 <br />
 
@@ -118,7 +122,7 @@ After changes, run: `bun run check && bun run check-types`
 | Unused imports | Remove |
 | Unused vars | Prefix with `_` or remove |
 | Non-null assertion | Use `?.` or fallback |
-```
+````
 
 <br />
 
@@ -141,18 +145,18 @@ Turborepo monorepo with bun workspaces. Packages use `@bts/*` prefix.
 
 ### Apps
 
-| App | Description | Port |
-|-----|-------------|------|
+| App           | Description               | Port |
+| ------------- | ------------------------- | ---- |
 | `apps/server` | Hono + oRPC + Better Auth | 3000 |
-| `apps/web` | TanStack Start (SSR) | 3001 |
+| `apps/web`    | TanStack Start (SSR)      | 3001 |
 
 ### Key Packages
 
-| Package | Purpose |
-|---------|---------|
-| `@bts/router` | **Use this** for app router |
+| Package         | Purpose                                             |
+| --------------- | --------------------------------------------------- |
+| `@bts/router`   | **Use this** for app router                         |
 | `@bts/api-base` | Procedures: `publicProcedure`, `protectedProcedure` |
-| `@bts/db` | Drizzle ORM, schema in `src/schema/` |
+| `@bts/db`       | Drizzle ORM, schema in `src/schema/`                |
 ```
 
 <br />
@@ -169,7 +173,7 @@ Show the patterns you want Claude to follow:
 
 <br />
 
-```markdown
+````markdown
 ### Router Pattern
 
 ```typescript
@@ -179,7 +183,9 @@ import { appRouter } from "@bts/router";
 // Handler patterns
 ({ input, context }) => // use `context` not `ctx`
 ```
-```
+````
+
+````
 
 <br />
 
@@ -208,8 +214,9 @@ Use `process.env.*` server-side, relative paths client-side:
 ```typescript
 if (typeof window !== "undefined") return "/api/project";
 return process.env.PROJECT_API_URL ?? "http://project-api";
-```
-```
+````
+
+````
 
 <br />
 
@@ -232,7 +239,7 @@ Codify your standards:
 - Use type guards or Zod validation instead of casts
 - Validate JSONB at boundaries with Zod schemas
 - Use `@bts/schemas/common` for `Result`, `StrictOmit`, `DeepPartial`
-```
+````
 
 <br />
 
@@ -271,7 +278,7 @@ Our CLAUDE.md includes a detailed testing section because we discovered a compat
 
 <br />
 
-```markdown
+````markdown
 ## Unit Testing with Vitest
 
 ### Mocking Modules
@@ -300,7 +307,9 @@ describe("myFunction", () => {
   });
 });
 ```
-```
+````
+
+````
 
 <br />
 
@@ -410,7 +419,7 @@ Then iterate. Every time Claude suggests something wrong, add the correction to 
 
 ## Type Safety / Code Standards
 [Rules for code quality]
-```
+````
 
 <br />
 
@@ -422,8 +431,8 @@ Start simple. Let it grow based on what Claude actually needs to know.
 
 <br />
 
-*CLAUDE.md is the bridge between your team's accumulated knowledge and AI-assisted development. The investment in maintaining it pays dividends in every conversation with Claude.*
+_CLAUDE.md is the bridge between your team's accumulated knowledge and AI-assisted development. The investment in maintaining it pays dividends in every conversation with Claude._
 
 <br />
 
-*Next up in Part 10: Custom slash commands - codifying your workflows into reusable Claude Code operations.*
+_Next up in Part 10: Custom slash commands - codifying your workflows into reusable Claude Code operations._

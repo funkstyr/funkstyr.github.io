@@ -257,14 +257,14 @@ JSON-LD schemas live in dedicated components: `JsonLd.astro`, `BlogPostSchema.as
 
 ## Naming conventions
 
-| Type             | Convention             | Example                        |
-| ---------------- | ---------------------- | ------------------------------ |
-| Components       | PascalCase             | `PostPreview.astro`            |
-| Utilities        | camelCase              | `getFormattedDate()`           |
-| CSS classes      | kebab-case             | `sr-only`                      |
-| Analytics events | snake_case             | `blog_scroll_depth`            |
-| Data attributes  | kebab-case             | `data-astro-prefetch`          |
-| Post files       | `YYYY_MM_DD_slug.mdx`  | `2026_05_20_my-post.mdx`       |
+| Type             | Convention            | Example                  |
+| ---------------- | --------------------- | ------------------------ |
+| Components       | PascalCase            | `PostPreview.astro`      |
+| Utilities        | camelCase             | `getFormattedDate()`     |
+| CSS classes      | kebab-case            | `sr-only`                |
+| Analytics events | snake_case            | `blog_scroll_depth`      |
+| Data attributes  | kebab-case            | `data-astro-prefetch`    |
+| Post files       | `YYYY_MM_DD_slug.mdx` | `2026_05_20_my-post.mdx` |
 
 ## Accessibility
 
@@ -295,16 +295,16 @@ If either fails the hook exits 2 and surfaces the error so the assistant must ad
 
 ## Quick file-location reference
 
-| What            | Where                                                          |
-| --------------- | -------------------------------------------------------------- |
-| New page        | `src/pages/<route>.astro`                                      |
-| New component   | `src/components/` (or `blog/`, `layout/`)                      |
-| New layout      | `src/layouts/`                                                 |
-| Blog post       | `src/content/post/YYYY_MM_DD_slug.mdx`                         |
-| Resume content  | `src/data/resume.ts` (edit, don't add new files)               |
-| Utility         | `src/utils/`                                                   |
-| Image asset     | `src/assets/`                                                  |
-| Icon            | `astro-icon` + `tabler` (no new files needed)                  |
-| Schema/SEO      | `src/components/` (e.g. `MyThingSchema.astro`)                 |
-| Site config     | `src/site.config.ts`                                           |
-| Content schema  | `src/content.config.ts`                                        |
+| What           | Where                                            |
+| -------------- | ------------------------------------------------ |
+| New page       | `src/pages/<route>.astro`                        |
+| New component  | `src/components/` (or `blog/`, `layout/`)        |
+| New layout     | `src/layouts/`                                   |
+| Blog post      | `src/content/post/YYYY_MM_DD_slug.mdx`           |
+| Resume content | `src/data/resume.ts` (edit, don't add new files) |
+| Utility        | `src/utils/`                                     |
+| Image asset    | `src/assets/`                                    |
+| Icon           | `astro-icon` + `tabler` (no new files needed)    |
+| Schema/SEO     | `src/components/` (e.g. `MyThingSchema.astro`)   |
+| Site config    | `src/site.config.ts`                             |
+| Content schema | `src/content.config.ts`                          |

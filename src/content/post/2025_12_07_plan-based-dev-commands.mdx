@@ -9,7 +9,7 @@ order: 10
 
 <hr />
 
-*This is Part 10 of our series on plan-based development with Claude Code. Today we explore custom slash commands - how to transform recurring workflows into reusable, optimized operations.*
+_This is Part 10 of our series on plan-based development with Claude Code. Today we explore custom slash commands - how to transform recurring workflows into reusable, optimized operations._
 
 <br />
 
@@ -22,6 +22,7 @@ Part 6 introduced Claude Code as an AI pair programmer. But conversations are ep
 <br />
 
 Custom slash commands solve this. They're markdown files that define:
+
 - What Claude should do
 - What tools Claude can use
 - What output format to follow
@@ -75,13 +76,15 @@ The rest is a detailed prompt that tells Claude how to execute the command. It u
 You are reviewing: **$ARGUMENTS**
 
 ## Context
+
 This is a TypeScript monorepo with strict conventions...
 
 ## Review Process
+
 1. Gather changes
 2. Analyze code quality
 3. Check conventions
-...
+   ...
 ```
 
 <br />
@@ -91,6 +94,7 @@ This is a TypeScript monorepo with strict conventions...
 <br />
 
 The `allowed-tools` field is crucial. Without it, Claude might:
+
 - Start writing code during a review (you wanted analysis, not changes)
 - Create files during a search (you wanted to find, not create)
 - Make network requests during a local operation
@@ -165,21 +169,26 @@ You are researching and planning: **$ARGUMENTS**
 ## Output Format
 
 ### Summary
+
 Brief description of the solution approach
 
 ### Affected Packages
+
 - List packages that need changes
 
 ### Implementation Steps
+
 1. Numbered, actionable steps
 2. Include file paths
 3. Note dependencies between steps
 
 ### Technical Decisions
+
 - Key architectural choices
 - Trade-offs considered
 
 ### Questions/Blockers
+
 - Items needing clarification
 ```
 
@@ -227,19 +236,24 @@ You are analyzing: **$ARGUMENTS**
 ## Output Format
 
 ### Overview
+
 High-level description
 
 ### Architecture
+
 Visual representation of structure
 
 ### Key Components
+
 - **Name**: What it does
 
 ### Patterns Used
+
 - Design patterns
 - Framework-specific patterns
 
 ### Dependencies
+
 - Upstream: What this needs
 - Downstream: What uses this
 ```
@@ -254,7 +268,7 @@ Usage: `/understand packages/auth/src/index.ts`
 
 <br />
 
-```markdown
+````markdown
 ---
 description: Find code, patterns, or implementations
 argument-hint: <what to find>
@@ -294,16 +308,21 @@ You are searching for: **$ARGUMENTS**
 ### Search Results
 
 **File**: `path/to/file.ts:line`
+
 ```typescript
 // Relevant code snippet
 ```
+````
+
 **Context**: Why this is relevant
 
 ### Summary
+
 - Total matches
 - Most relevant locations
 - Suggested next steps
-```
+
+````
 
 <br />
 
@@ -369,7 +388,7 @@ You are reviewing: **$ARGUMENTS**
 - [ ] Error handling is complete
 - [ ] No security issues
 - [ ] Follows repo conventions
-```
+````
 
 <br />
 
@@ -381,7 +400,7 @@ Usage: `/review staged` or `/review packages/auth/src/session.ts`
 
 <br />
 
-```markdown
+````markdown
 ---
 description: Create, run, or improve tests
 argument-hint: <file, function, or component to test>
@@ -426,6 +445,7 @@ bun run test                              # All tests
 bun run test --filter=@bts/package-name   # Specific package
 bun run test:coverage                     # With coverage
 ```
+````
 
 ## Output
 
@@ -433,7 +453,8 @@ bun run test:coverage                     # With coverage
 2. Run tests
 3. Report results
 4. Suggest additional cases
-```
+
+````
 
 <br />
 
@@ -489,9 +510,10 @@ You are creating: **$ARGUMENTS**
 ```typescript
 export class MyService extends Context.Tag('MyService')<...>() {}
 export const MyServiceLive = Layer.succeed(MyService, {...})
-```
+````
 
 ### oRPC Procedure
+
 ```typescript
 export const myRouter = {
   myAction: publicProcedure
@@ -501,6 +523,7 @@ export const myRouter = {
 ```
 
 ### React Component
+
 ```typescript
 export function MyComponent({ className }: Props) {
   return <div className={cn('base', className)}>...</div>
@@ -513,7 +536,8 @@ export function MyComponent({ className }: Props) {
 2. Key decisions explained
 3. Files created/modified
 4. Next steps
-```
+
+````
 
 <br />
 
@@ -547,7 +571,7 @@ A typical feature development session:
 
 # 6. Review before committing
 /review staged
-```
+````
 
 <br />
 
@@ -586,10 +610,12 @@ allowed-tools: [appropriate tools]
 You are doing X with: **$ARGUMENTS**
 
 ## Process
+
 1. Step one
 2. Step two
 
 ## Output Format
+
 - How results should look
 ```
 
@@ -628,6 +654,7 @@ Commands improve over time. When a `/review` misses something, you add it to the
 <br />
 
 After months of iteration, our commands encode the accumulated wisdom of the team:
+
 - What to check in reviews
 - Where to find patterns
 - How to structure tests
@@ -643,8 +670,8 @@ New team members get this wisdom instantly through the commands they use.
 
 <br />
 
-*Custom slash commands transform Claude from a general-purpose assistant into a specialized tool that understands your codebase and follows your processes.*
+_Custom slash commands transform Claude from a general-purpose assistant into a specialized tool that understands your codebase and follows your processes._
 
 <br />
 
-*Next up in Part 11: Code generators with Turborepo - scaffolding new packages and components with consistency.*
+_Next up in Part 11: Code generators with Turborepo - scaffolding new packages and components with consistency._

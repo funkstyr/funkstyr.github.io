@@ -9,7 +9,7 @@ order: 5
 
 <hr />
 
-*This is Part 5 of a series on plan-based development with Claude Code. Today we explore our testing philosophy: fast feedback over comprehensive coverage.*
+_This is Part 5 of a series on plan-based development with Claude Code. Today we explore our testing philosophy: fast feedback over comprehensive coverage._
 
 <br />
 
@@ -191,11 +191,15 @@ describe("@bts/results-ai", () => {
 <br />
 
 ```typescript
-it("handles slow operations", async () => {
-  // Dynamic imports can be slow in parallel test execution
-  const { slowFunction } = await import("./slow-module");
-  expect(slowFunction()).toBeDefined();
-}, { timeout: 15000 }); // Explicit timeout
+it(
+  "handles slow operations",
+  async () => {
+    // Dynamic imports can be slow in parallel test execution
+    const { slowFunction } = await import("./slow-module");
+    expect(slowFunction()).toBeDefined();
+  },
+  { timeout: 15000 },
+); // Explicit timeout
 ```
 
 <br />
@@ -239,4 +243,4 @@ Coverage reports appear directly in PR comments, making review easier.
 
 <br />
 
-*Next up in Part 6: Claude Code as your AI pair programmer - custom commands and skills that encode your team's workflows.*
+_Next up in Part 6: Claude Code as your AI pair programmer - custom commands and skills that encode your team's workflows._

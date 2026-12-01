@@ -9,7 +9,7 @@ order: 3
 
 <hr />
 
-*This is Part 3 of a series on plan-based development with Claude Code. Today we explore how Turborepo makes our massive monorepo manageable.*
+_This is Part 3 of a series on plan-based development with Claude Code. Today we explore how Turborepo makes our massive monorepo manageable._
 
 <br />
 
@@ -127,6 +127,7 @@ One of Turborepo's powerful features is boundary enforcement:
 <br />
 
 This configuration enforces architectural rules:
+
 - Database packages can't depend on UI or AI packages
 - API packages are pure logic, no UI dependencies
 - UI packages don't directly depend on apps
@@ -145,13 +146,13 @@ Before and after Turborepo optimization:
 
 <br />
 
-| Operation | Before | After | Improvement |
-|-----------|--------|-------|-------------|
-| Full build (cold) | 4m 30s | 4m 30s | 0% (same) |
-| Full build (cached) | 4m 30s | 8s | 97% |
-| Type check (cached) | 3m 15s | 12s | 94% |
-| Test (affected) | 8m | 45s | 91% |
-| Dev startup | 90s | 15s | 83% |
+| Operation           | Before | After  | Improvement |
+| ------------------- | ------ | ------ | ----------- |
+| Full build (cold)   | 4m 30s | 4m 30s | 0% (same)   |
+| Full build (cached) | 4m 30s | 8s     | 97%         |
+| Type check (cached) | 3m 15s | 12s    | 94%         |
+| Test (affected)     | 8m     | 45s    | 91%         |
+| Dev startup         | 90s    | 15s    | 83%         |
 
 <br />
 
@@ -211,4 +212,4 @@ Turborepo puts most verifications in that under-30-second category.
 
 <br />
 
-*Next up in Part 4: TypeScript strict mode as your first line of defense.*
+_Next up in Part 4: TypeScript strict mode as your first line of defense._

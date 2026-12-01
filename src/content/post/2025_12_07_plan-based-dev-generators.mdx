@@ -9,7 +9,7 @@ order: 11
 
 <hr />
 
-*This is Part 11 of our series on plan-based development with Claude Code. Today we explore code generators - the automation that keeps a large monorepo consistent.*
+_This is Part 11 of our series on plan-based development with Claude Code. Today we explore code generators - the automation that keeps a large monorepo consistent._
 
 <br />
 
@@ -22,6 +22,7 @@ When you create your fifth package, you're copying from the fourth. When you cre
 <br />
 
 Copy-paste creates drift. Small differences accumulate:
+
 - Package A has `test` script, Package B has `test:unit`
 - Some packages export from `./dist`, others from `./src`
 - Test setup files are named differently across packages
@@ -52,6 +53,7 @@ turbo gen package
 <br />
 
 Every package created this way has:
+
 - Identical script names
 - Consistent export structure
 - Same test configuration
@@ -111,6 +113,7 @@ turbo gen package -a "my-pkg" -a "library" -a "My description" -a "true"
 <br />
 
 **Package types:**
+
 - `react` - UI components with JSX, jsdom test environment
 - `library` - Pure TypeScript, node test environment
 - `schema` - Zod schemas with validation patterns
@@ -138,24 +141,11 @@ packages/my-pkg/
 <br />
 
 ```handlebars
-{
-  "name": "@bts/{{name}}",
-  "version": "0.0.1",
-  "type": "module",
-  "description": "{{description}}",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.mts",
-      "default": "./dist/index.mjs"
-    }
-  },
-  "scripts": {
-    "dev": "tsdown --watch",
-    "build": "tsdown",
-    "check-types": "tsc --noEmit"{{#if hasTests}},
-    "test": "vitest run"{{/if}}
-  }
-}
+{ "name": "@bts/{{name}}", "version": "0.0.1", "type": "module", "description":
+"{{description}}", "exports": { ".": { "types": "./dist/index.d.mts", "default":
+"./dist/index.mjs" } }, "scripts": { "dev": "tsdown --watch", "build": "tsdown",
+"check-types": "tsc --noEmit"{{#if hasTests}}, "test": "vitest run"{{/if}}
+} }
 ```
 
 <br />
@@ -179,6 +169,7 @@ turbo gen component -a "core-ui" -a "data-table" -a "true"
 <br />
 
 **Parameters:**
+
 - `package` - Target UI package (core-ui, form-ui, chart-ui, etc.)
 - `name` - Component name in kebab-case
 - `hasTest` - Whether to create a test file
@@ -215,6 +206,7 @@ turbo gen router -a "inventory" -a "Inventory management" -a "false" -a "true"
 <br />
 
 **Parameters:**
+
 - `domain` - Domain name (becomes @bts/inventory-router)
 - `description` - Router description
 - `hasEffect` - Include Effect TS integration
@@ -251,6 +243,7 @@ turbo gen tool -a "project-ai" -a "archive-project" -a "Archive a project" -a "f
 <br />
 
 **Parameters:**
+
 - `domain` - AI package (project-ai, results-ai, survey-ai, etc.)
 - `name` - Tool name in kebab-case
 - `description` - LLM-visible description
@@ -314,6 +307,7 @@ turbo gen ai-package -a "logistics" -a "Logistics AI tools" -a "true" -a "true" 
 <br />
 
 **Parameters:**
+
 - `domain` - Domain name (becomes @bts/logistics-ai)
 - `description` - Package description
 - `hasTools` - Include tools directory
@@ -351,6 +345,7 @@ packages/logistics-ai/
 <br />
 
 **Interactive mode** for manual use:
+
 ```bash
 turbo gen package
 # Prompts guide you through options
@@ -359,6 +354,7 @@ turbo gen package
 <br />
 
 **Non-interactive mode** for automation/scripts:
+
 ```bash
 turbo gen package -a "name" -a "type" -a "description" -a "hasTests"
 # Arguments passed in order, no prompts
@@ -367,6 +363,7 @@ turbo gen package -a "name" -a "type" -a "description" -a "hasTests"
 <br />
 
 This is crucial for:
+
 - CI pipelines that scaffold before testing
 - Scripts that create multiple packages
 - Claude Code workflows that generate code
@@ -393,10 +390,14 @@ Usage in templates:
 
 ```handlebars
 // From "my-feature" input:
-{{name}}           → my-feature
-{{pascalCase name}} → MyFeature
-{{camelCase name}}  → myFeature
-{{constantCase name}} → MY_FEATURE
+{{name}}
+→ my-feature
+{{pascalCase name}}
+→ MyFeature
+{{camelCase name}}
+→ myFeature
+{{constantCase name}}
+→ MY_FEATURE
 ```
 
 <br />
@@ -421,6 +422,7 @@ Generators rot if you don't maintain them. When patterns evolve:
 <br />
 
 We update generators when:
+
 - Adding new dependencies that should be standard
 - Changing build tool configuration
 - Updating test patterns
@@ -440,9 +442,10 @@ Claude Code knows about generators from CLAUDE.md:
 ## Commands
 
 # Generators (always use for new packages)
-turbo gen package        # New package
-turbo gen tool           # New AI tool
-turbo gen component      # New UI component
+
+turbo gen package # New package
+turbo gen tool # New AI tool
+turbo gen component # New UI component
 ```
 
 <br />
@@ -484,20 +487,29 @@ This ensures Claude-created packages match hand-created ones exactly.
 <br />
 
 1. **Create the config file**:
+
    ```
    turbo/generators/config.cjs
    ```
 
 2. **Add your first generator**:
+
    ```javascript
    plop.setGenerator("package", {
      description: "Create a new package",
      prompts: [{ type: "input", name: "name", message: "Name:" }],
-     actions: [{ type: "add", path: "packages/{{name}}/package.json", templateFile: "templates/package.json.hbs" }],
+     actions: [
+       {
+         type: "add",
+         path: "packages/{{name}}/package.json",
+         templateFile: "templates/package.json.hbs",
+       },
+     ],
    });
    ```
 
 3. **Create the template**:
+
    ```
    turbo/generators/templates/package.json.hbs
    ```
@@ -517,8 +529,8 @@ Start simple - one generator, one template. Add complexity as patterns emerge.
 
 <br />
 
-*Code generators transform package creation from error-prone copying to reliable automation. In a monorepo with 60+ packages, this consistency isn't optional - it's essential.*
+_Code generators transform package creation from error-prone copying to reliable automation. In a monorepo with 60+ packages, this consistency isn't optional - it's essential._
 
 <br />
 
-*Next up in Part 12: Effect TS patterns - structured errors and dependency injection for maintainable services.*
+_Next up in Part 12: Effect TS patterns - structured errors and dependency injection for maintainable services._

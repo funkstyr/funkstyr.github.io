@@ -9,7 +9,7 @@ order: 12
 
 <hr />
 
-*This is Part 12 of our series on plan-based development with Claude Code. Today we explore Effect TS - how structured errors and dependency injection make services maintainable at scale.*
+_This is Part 12 of our series on plan-based development with Claude Code. Today we explore Effect TS - how structured errors and dependency injection make services maintainable at scale._
 
 <br />
 
@@ -72,8 +72,8 @@ The magic is the `_tag` property. When a function returns `Effect<A, NotFoundErr
 ```typescript
 Effect.catchTag("NotFoundError", (error) =>
   // error is typed as NotFoundError
-  console.log(`${error.resource} with id ${error.id} not found`)
-)
+  console.log(`${error.resource} with id ${error.id} not found`),
+);
 ```
 
 <br />
@@ -96,10 +96,10 @@ import { Context, Effect, Layer } from "effect";
 // Define service interface
 export interface DatabaseService {
   readonly query: <T>(
-    fn: (db: Client) => Promise<T>
+    fn: (db: Client) => Promise<T>,
   ) => Effect.Effect<T, DatabaseQueryError>;
   readonly transaction: <T, E>(
-    fn: (tx: Client) => Effect.Effect<T, E>
+    fn: (tx: Client) => Effect.Effect<T, E>,
   ) => Effect.Effect<T, E | DatabaseTransactionError>;
 }
 
@@ -118,10 +118,8 @@ Now any effect can request the Database service:
 
 ```typescript
 const getTodos = Effect.gen(function* () {
-  const db = yield* Database;  // Inject Database service
-  const todos = yield* db.query((client) =>
-    client.select().from(todoTable)
-  );
+  const db = yield* Database; // Inject Database service
+  const todos = yield* db.query((client) => client.select().from(todoTable));
   return todos;
 });
 ```
@@ -150,19 +148,21 @@ export const DatabaseLive = (connectionString: string) =>
       const client = drizzle(pool);
 
       return {
-        query: (fn) => Effect.tryPromise({
-          try: () => fn(client),
-          catch: (error) =>
-            new DatabaseQueryError({
-              message: "Query failed",
-              cause: error,
-            }),
-        }),
-        transaction: (fn) => Effect.gen(function* () {
-          // Transaction implementation
-        }),
+        query: (fn) =>
+          Effect.tryPromise({
+            try: () => fn(client),
+            catch: (error) =>
+              new DatabaseQueryError({
+                message: "Query failed",
+                cause: error,
+              }),
+          }),
+        transaction: (fn) =>
+          Effect.gen(function* () {
+            // Transaction implementation
+          }),
       };
-    })
+    }),
   );
 ```
 
@@ -199,16 +199,14 @@ export const TodoRepo = {
   findAll: () =>
     Effect.gen(function* () {
       const db = yield* Database;
-      return yield* db.query((client) =>
-        client.select().from(todo)
-      );
+      return yield* db.query((client) => client.select().from(todo));
     }),
 
   findById: (id: number) =>
     Effect.gen(function* () {
       const db = yield* Database;
       const results = yield* db.query((client) =>
-        client.select().from(todo).where(eq(todo.id, id)).limit(1)
+        client.select().from(todo).where(eq(todo.id, id)).limit(1),
       );
       const [first] = results;
       return first ? Option.some(first) : Option.none();
@@ -218,7 +216,7 @@ export const TodoRepo = {
     Effect.gen(function* () {
       const db = yield* Database;
       const results = yield* db.query((client) =>
-        client.update(todo).set(data).where(eq(todo.id, id)).returning()
+        client.update(todo).set(data).where(eq(todo.id, id)).returning(),
       );
       const [updated] = results;
       if (!updated) {
@@ -226,7 +224,7 @@ export const TodoRepo = {
           new RecordNotFoundError({
             table: "todo",
             id: String(id),
-          })
+          }),
         );
       }
       return updated;
@@ -286,7 +284,7 @@ export const mapErrorToORPC = (error: unknown): ORPCError => {
 };
 
 export const runEffect = async <A, E>(
-  effect: Effect.Effect<A, E, never>
+  effect: Effect.Effect<A, E, never>,
 ): Promise<A> => {
   const exit = await Effect.runPromiseExit(effect);
 
@@ -316,10 +314,11 @@ import { runEffect } from "@bts/api-base/effect";
 
 handler: async ({ input }) => {
   return runEffect(
-    TodoRepo.update(input.id, input.data)
-      .pipe(Effect.provide(DatabaseLive(process.env.DATABASE_URL)))
+    TodoRepo.update(input.id, input.data).pipe(
+      Effect.provide(DatabaseLive(process.env.DATABASE_URL)),
+    ),
   );
-}
+};
 ```
 
 <br />
@@ -376,6 +375,7 @@ describe("EmailService", () => {
 <br />
 
 Key patterns:
+
 - `Layer.succeed()` creates a layer with a mock implementation
 - `Layer.mergeAll()` composes mocks with real implementations
 - `Effect.runPromiseExit()` gives you the full Exit for inspection
@@ -396,7 +396,7 @@ const sendBulkEmails = (recipients: Recipient[]) =>
   Effect.forEach(
     recipients,
     (recipient) => sendEmail(recipient),
-    { concurrency: 5 }  // Max 5 concurrent sends
+    { concurrency: 5 }, // Max 5 concurrent sends
   );
 ```
 
@@ -415,9 +415,9 @@ const generateWithRetry = (prompt: string) =>
   generateText(prompt).pipe(
     Effect.retry(
       Schedule.exponential(Duration.millis(100)).pipe(
-        Schedule.union(Schedule.recurs(3))  // Max 3 retries
-      )
-    )
+        Schedule.union(Schedule.recurs(3)), // Max 3 retries
+      ),
+    ),
   );
 ```
 
@@ -432,6 +432,7 @@ Effect adds complexity. Use it when:
 <br />
 
 **Good fit:**
+
 - Database operations with multiple potential errors
 - External API calls that need retry logic
 - Services with complex dependencies
@@ -440,6 +441,7 @@ Effect adds complexity. Use it when:
 <br />
 
 **Overkill:**
+
 - Simple CRUD with straightforward error handling
 - Pure utility functions
 - UI components
@@ -484,8 +486,8 @@ The learning curve is real, but the maintenance benefits compound over time.
 
 <br />
 
-*Effect TS makes errors and dependencies explicit. In a monorepo with complex service interactions, this explicitness prevents entire categories of bugs.*
+_Effect TS makes errors and dependencies explicit. In a monorepo with complex service interactions, this explicitness prevents entire categories of bugs._
 
 <br />
 
-*Next up in Part 13: AI tool development - building 70+ tools across 14 domain packages with consistent patterns.*
+_Next up in Part 13: AI tool development - building 70+ tools across 14 domain packages with consistent patterns._

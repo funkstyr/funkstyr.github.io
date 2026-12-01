@@ -17,29 +17,29 @@
     "clean": "git clean -xdf node_modules"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.9",
-    "@astrojs/markdown-remark": "^7.2.0",
-    "@astrojs/mdx": "^7.0.0",
-    "@astrojs/rss": "^4.0.18",
-    "@iconify-json/tabler": "^1.2.35",
-    "@tailwindcss/vite": "^4.3.1",
-    "astro": "^7.0.3",
-    "astro-expressive-code": "^0.44.0",
-    "astro-icon": "^1.1.5",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/rss": "^4.0.20",
+    "@iconify-json/tabler": "^1.2.49",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "astro-expressive-code": "^0.44.4",
+    "astro-icon": "^1.2.0",
     "clsx": "^2.1.1",
     "mdast-util-to-string": "^4.0.0",
     "reading-time": "^1.5.0",
     "rehype-external-links": "^3.0.0",
-    "satori": "^0.26.0",
-    "sharp": "^0.35.2",
-    "tailwind-merge": "^3.6.0",
-    "tailwindcss": "^4.3.1",
+    "satori": "^0.64.3",
+    "sharp": "^0.35.6",
+    "tailwind-merge": "^3.7.2",
+    "tailwindcss": "^4.3.5",
     "tw-animate-css": "^1.4.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.1",
+    "@biomejs/biome": "^2.6.9",
     "@tailwindcss/aspect-ratio": "^0.4.2",
     "@tailwindcss/typography": "^0.5.20",
-    "pagefind": "^1.4.0"
+    "pagefind": "^1.6.0"
   }
 }

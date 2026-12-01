@@ -220,7 +220,7 @@ import { Icon } from "astro-icon/components";
 social cards at build via `renderOgImage()` in `src/utils/og.ts` (satori →
 SVG → `sharp` → PNG), branded with the bundled Satoshi font in
 `src/assets/fonts/`. It emits one card per blog post (`/og/post/<id>.png`) plus
-named page cards (`/og/default.png`, `/og/resume.png`, `/og/contracting.png`).
+named page cards (`/og/default.png`, `/og/resume.png`).
 `BlogPost.astro` points each post at its `/og/post/<id>.png`; `BaseHead`
 resolves non-post pages through `ogSlugForPathname()`. To add a named card:
 add an entry to `getStaticPaths` in the endpoint AND a pathname branch in

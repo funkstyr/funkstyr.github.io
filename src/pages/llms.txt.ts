@@ -1,5 +1,4 @@
 import type { APIRoute } from "astro";
-import { contractingData } from "../data/contracting";
 import { resumeData } from "../data/resume";
 import { getAllPosts, sortMDByDate } from "../utils/post";
 
@@ -26,7 +25,6 @@ export const GET: APIRoute = async ({ site }) => {
     skills,
   } = resumeData;
 
-  const { intro: contractingIntro, services, stack, ctas } = contractingData;
 
   const posts = sortMDByDate(await getAllPosts());
 
@@ -45,22 +43,6 @@ ${aboutMe.join("\n\n")}
 ## What I Do
 
 ${whatIDo.map((item) => `### ${item.title}\n${item.description}`).join("\n\n")}
-
-## Available for Contract Work
-
-${contractingIntro.join("\n\n")}
-
-### Services
-
-${services.map((service) => `#### ${service.title}\n${service.description}`).join("\n\n")}
-
-### Stack
-
-${stack.map((group) => `#### ${group.title}\n${group.items.join(", ")}`).join("\n\n")}
-
-### Get in touch
-
-${ctas.map((cta) => `- [${cta.label}](${cta.href})${cta.hint ? ` — ${cta.hint}` : ""}`).join("\n")}
 
 ## Professional Summary
 

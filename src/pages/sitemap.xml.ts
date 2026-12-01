@@ -60,12 +60,6 @@ export const GET: APIRoute = async ({ site }) => {
       priority: 1.0,
     },
     {
-      loc: joinUrl(site, "/contracting/"),
-      lastmod: now,
-      changefreq: "monthly",
-      priority: 0.9,
-    },
-    {
       loc: joinUrl(site, "/llms.txt"),
       lastmod: now,
       changefreq: "monthly",

@@ -42,15 +42,7 @@ export const getStaticPaths = (async () => {
         eyebrow: "Resume",
         footer: "Senior Software Engineer",
       },
-    },
-    {
-      params: { slug: "contracting" },
-      props: {
-        title: "Available for contract work",
-        eyebrow: "Contracting",
-        footer: "TypeScript · React · .NET · Node · Claude",
-      },
-    },
+    }
   ];
 
   return [...postPaths, ...pagePaths];

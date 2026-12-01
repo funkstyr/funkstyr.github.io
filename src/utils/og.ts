@@ -136,7 +136,6 @@ export function ogSlugForPathname(pathname: string): string {
   const path = pathname.replace(/\/+$/, "");
 
   if (path === "/resume" || path === "/resume/print") return "resume";
-  if (path === "/contracting") return "contracting";
 
   return "default";
 }

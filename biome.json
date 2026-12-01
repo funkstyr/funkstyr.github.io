@@ -19,6 +19,8 @@
       "!**/src-tauri",
       "!**/.nuxt",
       "!**/.astro",
+      "!**/.agents",
+      "!**/.claude/skills",
       "!**/*.astro",
       "!**/*.svg",
       "!**/*.md",

@@ -14,7 +14,8 @@
     "type-check": "tsc --noEmit",
     "up-deps": "npx taze -r -w minor",
     "up-deps:major": "npx taze -r -w major",
-    "clean": "git clean -xdf node_modules"
+    "clean": "git clean -xdf node_modules",
+    "doctor": "npx react-doctor@latest"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

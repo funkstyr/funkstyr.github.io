@@ -1,0 +1,8 @@
+{
+  "$schema": "https://react.doctor/schema/config.json",
+  // Build output and Astro's content cache are generated and gitignored.
+  // Scanning them re-reports blog code samples as if they were shipped code.
+  "ignore": {
+    "files": ["dist/**", ".astro/**"]
+  }
+}

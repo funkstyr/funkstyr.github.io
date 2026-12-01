@@ -3,19 +3,33 @@ import { resumeData } from "../data/resume";
 
 const { contact, experience, education, skills } = resumeData;
 
-// Create work experience entries
-const workExperience = experience.map((exp) => ({
-	"@type": "OrganizationRole" as const,
-	startDate: exp.startDate,
-	endDate: exp.endDate === "Current" ? undefined : exp.endDate,
-	roleName: exp.position,
-	namedPosition: exp.position,
-	"member": {
-		"@type": "Organization" as const,
-		name: exp.company,
-		...(exp.website && { url: exp.website }),
-	},
-}));
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+// "June 2022" / "Mar 2019" -> "2022-06" (schema.org expects ISO 8601).
+// Returns undefined for "Current" or anything unparseable so the key is dropped.
+function toIsoMonth(value: string): string | undefined {
+	const [month, year] = value.trim().split(/\s+/);
+	const index = MONTHS.indexOf(month?.slice(0, 3).toLowerCase() ?? "");
+	if (index === -1 || !year || !/^\d{4}$/.test(year)) return undefined;
+	return `${year}-${String(index + 1).padStart(2, "0")}`;
+}
+
+// Past positions, expressed with the schema.org Role pattern: an
+// OrganizationRole stands in for the Organization, and the inner property
+// repeats the outer property name (alumniOf -> alumniOf).
+const pastRoles = experience
+	.filter((exp) => exp.endDate !== "Current")
+	.map((exp) => ({
+		"@type": "OrganizationRole" as const,
+		roleName: exp.position,
+		startDate: toIsoMonth(exp.startDate),
+		endDate: toIsoMonth(exp.endDate),
+		alumniOf: {
+			"@type": "Organization" as const,
+			name: exp.company,
+			...(exp.website && { url: exp.website }),
+		},
+	}));
 
 // Flatten all skills
 const allSkills = skills.flatMap((category) => category.skills);
@@ -35,16 +49,23 @@ const personSchema = {
 		addressRegion: contact.location.split(",")[1]?.trim(),
 		addressCountry: "US",
 	},
-	worksFor: {
-		"@type": "Organization",
-		name: contact.currentCompany,
-		url: contact.currentCompanyUrl,
-	},
-	alumniOf: education.map((edu) => ({
-		"@type": "CollegeOrUniversity",
-		name: edu.institution,
-		...(edu.website && { url: edu.website }),
-	})),
+	// Only claim an employer when there is one — an empty Organization is
+	// invalid structured data.
+	...(contact.currentCompany && {
+		worksFor: {
+			"@type": "Organization",
+			name: contact.currentCompany,
+			...(contact.currentCompanyUrl && { url: contact.currentCompanyUrl }),
+		},
+	}),
+	alumniOf: [
+		...education.map((edu) => ({
+			"@type": "CollegeOrUniversity",
+			name: edu.institution,
+			...(edu.website && { url: edu.website }),
+		})),
+		...pastRoles,
+	],
 	hasOccupation: {
 		"@type": "Occupation",
 		name: "Senior Software Engineer",

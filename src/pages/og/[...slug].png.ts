@@ -42,7 +42,7 @@ export const getStaticPaths = (async () => {
         eyebrow: "Resume",
         footer: "Senior Software Engineer",
       },
-    }
+    },
   ];
 
   return [...postPaths, ...pagePaths];

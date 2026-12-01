@@ -116,6 +116,9 @@ function buildTree(opts: OgImageOptions): Node {
     {
       width: WIDTH,
       height: HEIGHT,
+      // satori now follows CSS's content-box default; without this the 72px
+      // padding is added on top of HEIGHT and the bottom row renders off-canvas.
+      boxSizing: "border-box",
       display: "flex",
       flexDirection: "column",
       justifyContent: "flex-start",

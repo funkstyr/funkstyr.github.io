@@ -34,11 +34,15 @@ const personSchema = {
 	url: `${siteUrl}/`,
 	image: `${siteUrl}/avatar.jpg`,
 	jobTitle: "Senior Software Engineer",
-	worksFor: {
-		"@type": "Organization",
-		name: contact.currentCompany,
-		url: contact.currentCompanyUrl,
-	},
+	// Only claim an employer when there is one — an empty Organization is
+	// invalid structured data.
+	...(contact.currentCompany && {
+		worksFor: {
+			"@type": "Organization",
+			name: contact.currentCompany,
+			...(contact.currentCompanyUrl && { url: contact.currentCompanyUrl }),
+		},
+	}),
 	alumniOf: {
 		"@type": "CollegeOrUniversity",
 		name: education[0]?.institution,

@@ -25,7 +25,6 @@ export const GET: APIRoute = async ({ site }) => {
     skills,
   } = resumeData;
 
-
   const posts = sortMDByDate(await getAllPosts());
 
   const markdown = `# ${contact.name}

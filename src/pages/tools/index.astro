@@ -3,16 +3,6 @@ import PageLayout from "../../layouts/BaseLayout.astro";
 import ToolSection from "../../components/ToolSection.astro";
 import Button from "../../components/Button.astro";
 
-const _DESIGN = [
-  {
-    name: "Figma",
-    description: "Design Tool",
-    href: "https://www.figma.com/",
-    iconPath: "figma",
-    iconBgColor: "#000001",
-  },
-];
-
 const WORKSPACE = [
   {
     name: "Code",
@@ -210,7 +200,6 @@ const HOSTING = [
 
       <ToolSection title='Workspace' tools={WORKSPACE} />
       <ToolSection title='Hosting' tools={HOSTING} />
-      <!-- <ToolSection title='Design' tools={DESIGN} /> -->
 
       <div>
         <h1 class='mb-1 text-2xl font-bold'>Stack</h1>

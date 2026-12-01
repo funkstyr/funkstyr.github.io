@@ -1,5 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "ignore": [".agents/**"],
-  "ignoreDependencies": ["@astrojs/check", "@iconify-json/tabler"]
+  "ignoreDependencies": ["@iconify-json/tabler"]
 }

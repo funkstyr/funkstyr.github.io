@@ -8,6 +8,11 @@ updates:
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
+    ignore:
+      # TEMPORARY: astro check doesn't support TS 7. Remove once TS 7.1 is
+      # stable and we switch to @astrojs/ts-content-mapper.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   # Keeps the SHA-pinned actions (and their `# vN` comments) current.
   - package-ecosystem: "github-actions"

@@ -235,9 +235,9 @@ export const resumeData: ResumeData = {
       imagePath: "/src/assets/coming-soon.png",
     },
     {
-      title: "POC Sandbox",
-      description: "POC for Bun and Turborepo.",
-      url: "https://funkstyr.me/bun-mono/",
+      title: "Project Showcase",
+      description: "Games and tools built on a Bun + Turborepo monorepo.",
+      url: "https://funkstyr.me/projects/",
       imagePath: "/src/assets/coming-soon.png",
     },
   ],

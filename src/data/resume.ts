@@ -236,7 +236,8 @@ export const resumeData: ResumeData = {
     },
     {
       title: "Project Showcase",
-      description: "Games and tools built on a Bun + Turborepo monorepo.",
+      description:
+        "Browser games and tools from one Bun + Turborepo monorepo: the Royalty card game, tic-tac-toe with online Rooms, a workout timer and an idle RPG.",
       url: "https://funkstyr.me/projects/",
       imagePath: "/src/assets/coming-soon.png",
     },

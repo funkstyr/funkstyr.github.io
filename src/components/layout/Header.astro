@@ -1,5 +1,7 @@
 ---
-
+// Deployed from the funkstyr/projects repo, not this site, so it doesn't exist
+// under `astro dev` / `preview`: link the live showcase from every environment.
+const PROJECTS_URL = "https://funkstyr.me/projects/";
 ---
 
 <header
@@ -52,7 +54,7 @@
         >Resume
       </a>
       <a
-        href='/projects/'
+        href={PROJECTS_URL}
         class='flex-none text-sm sm:text-[1.05rem] font-medium leading-none hover:text-foreground/75'
         data-astro-reload
         >Projects

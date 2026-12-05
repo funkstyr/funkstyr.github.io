@@ -18,8 +18,7 @@
     "prepare": "git config core.hooksPath .githooks || true",
     "up-deps": "npx taze -r -w minor",
     "up-deps:major": "npx taze -r -w major",
-    "clean": "git clean -xdf node_modules",
-    "doctor": "npx react-doctor@latest"
+    "clean": "git clean -xdf node_modules"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

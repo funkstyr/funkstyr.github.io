@@ -1,0 +1,230 @@
+---
+title: "Setting Up a Monorepo for Coding Agents"
+description: "How my Bun + Turbo monorepo gives coding agents context, guardrails and an issue-to-merge loop they can run without me watching."
+publishDate: "05 Dec 2026"
+tags: ["ai", "claude-code", "monorepo", "automation", "typescript"]
+draft: true
+---
+
+<hr />
+
+My side-project monorepo, [funkstyr/projects](https://github.com/funkstyr/projects), is where I try things: a four-player card game called Royalty with realtime Rooms, an idle RPG, tic-tac-toe and a workout timer. You can play them at [funkstyr.me/projects](https://funkstyr.me/projects/).
+
+{/* TODO: confirm the share of work done by agents; the repo shows 110 of 146 issues labelled ready-for-agent but not who wrote each PR. */}
+
+Most of the work in it now goes through coding agents, mostly Claude Code. That only works because the repo itself is set up for agents: they get the context they need, they hit hard guardrails when they go wrong, and a loop takes an issue all the way to a merged PR. This post walks through that setup, why each piece is there, and what I'd do differently.
+
+## Why: Trust Comes From the Repo, Not the Prompt
+
+An agent with a good prompt and a bare repo will write plausible code. It will also import across package boundaries, edit the lockfile by hand, skip the tests it finds inconvenient, and say "done" while the build is red.
+
+I stopped trying to fix that with longer prompts. Every rule I care about now lives in one of three places:
+
+1. **Context** the agent reads: `CLAUDE.md` files, domain glossaries, ADRs.
+2. **Guardrails** it can't get around: hooks, lint rules, CI gates.
+3. **Workflow** encoded as skills, so "work issue #283" means the same steps every time.
+
+Here's the whole thing at a glance:
+
+| Layer       | What it is                                                 | Where it lives                                          |
+| ----------- | ---------------------------------------------------------- | ------------------------------------------------------- |
+| Context     | Lean root `CLAUDE.md`, 21 workspace `CLAUDE.md` files      | `CLAUDE.md`, `apps/*/`, `packages/*/`, `infra/*/`       |
+| Domain      | Glossaries per bounded context                             | `CONTEXT-MAP.md`, `packages/*/CONTEXT.md`               |
+| Decisions   | 13 ADRs                                                    | `docs/adr/`                                             |
+| Workflow    | 23 skills, one per step of the loop                        | `.claude/skills/`                                       |
+| Guardrails  | Protected-file hook, Stop hook, oxlint, knip, sherif       | `.claude/hooks/`, `oxlint.config.ts`, `knip.jsonc`      |
+| Automation  | Issues board, risk-tiered automerge, Previews, PR media    | `.github/workflows/`, `scripts/`, `docs/agents/`        |
+
+## Context: A Lean Root and a File Per Workspace
+
+The root `CLAUDE.md` is 149 lines. It holds the workspace map, the root commands, the conventions, and a table of which skill to use for which step. It opens by saying what it isn't:
+
+```markdown
+TypeScript monorepo on Bun. Per the Claude Code best-practices guide, this root
+file stays lean — see per-package `CLAUDE.md` files (in each `apps/*` and
+`packages/*`) for local conventions, build/test commands, and gotchas.
+```
+
+Each of the 5 apps, 15 packages and the observability stack has its own `CLAUDE.md` with its entry points, exports, file layout and local gotchas. An agent fixing the Royalty card fan doesn't need the database notes; it reads `packages/royalty/CLAUDE.md` when it gets there.
+
+There's also an `AGENTS.md` for Codex, Copilot and Cursor. It's only a pointer: read the root `CLAUDE.md` first, then the one in every workspace you touch.
+
+### A check that keeps the docs honest
+
+Docs for agents rot faster than docs for people, because agents trust them completely. Most workspace `CLAUDE.md` files include a layout tree, and a stale tree sends an agent to look for files that no longer exist.
+
+So `bun check:claude-md` (`scripts/check-claude-md.ts`) parses every `├──` / `└──` tree in a workspace `CLAUDE.md` and compares it to what git sees. Every listed file must exist, and every file in a listed folder must be listed. It runs in `bun check` and CI, so a PR that adds a file without documenting it fails. That one check did more for doc quality than any "please keep CLAUDE.md updated" instruction.
+
+### Domain language: CONTEXT.md
+
+`CONTEXT-MAP.md` at the root points to three bounded contexts, each with its own glossary next to its code: Royalty (`packages/royalty/CONTEXT.md`), Idle RPG (`packages/idle-rpg/CONTEXT.md`) and Realtime rooms (`apps/server/CONTEXT.md`). The rule is strict: a term defined in a glossary is used exactly as written, in code, tests, commits and PR titles. That's why my commit log reads like this:
+
+```text
+feat(royalty): Tribute on phones — banner, rank-then-suit picker, returns from the fan (#287)
+feat(royalty): Watch uses the phone dock layout — ticker and Log sheet, no hand (#285)
+```
+
+Tribute, Seat, Trick and Room mean one thing each, and both the agents and I use them that way.
+
+### Decisions: ADRs
+
+`docs/adr/` has 13 decision records, from the quality-gate model (0001) and the TypeScript native compiler (0002) to guest Rooms on Cloudflare Durable Objects (0010), per-PR Previews (0011) and precompiled arktype (0013). The `work-issue` skill tells the agent to read the ADRs for the area before building. An issue that contradicts an ADR is a reason to stop and ask, not to improvise.
+
+## Skills: One Per Step of the Loop
+
+There are 23 skills in `.claude/skills/`. Four are installed from upstream with the `skills` CLI and pinned in `skills-lock.json` (anti-slop, modern-web-guidance, Vercel's React best practices, and Matt Pocock's setup skill). Thirteen were copied from upstream, mostly [mattpocock/skills](https://github.com/mattpocock/skills), and customized; `skills-vendored.json` records the upstream commit and folder hash each one was last reconciled against, and `bun check:skills` reports when upstream has moved. The other six are mine: `house-style`, `work-issue`, `pr-review`, `pr-review-pr`, `pr-ready` and `ui-sdk`.
+
+They map to the workflow like this:
+
+```text
+grill-with-docs ─▶ to-prd ─▶ to-issues ─▶ triage ─▶ work-issue ─▶ pr-review / pr-ready ─▶ automerge
+  (stress-test,    (PRD as    (vertical    (labels     (claim, worktree,
+   update ADRs)     an issue)  slices)      ready-for-   tdd + house-style,
+                                            agent)       PR, PR media)
+```
+
+`grill-with-docs` interviews me about an idea and writes what we settle into `CONTEXT.md` and ADRs as we go. `to-prd` turns the conversation into a GitHub issue labelled `prd`, and `to-issues` slices it into sub-issues that link back with `Parent: #N`. So far that's 14 PRDs, and 110 of the 146 issues carried `ready-for-agent`.
+
+### work-issue
+
+`work-issue` is the one that does the building: "one invocation = one issue = one PR". It picks the next startable issue (`bun scripts/next-issue.ts` honours `## Blocked by` sections), claims it, and works in a fresh worktree:
+
+```sh
+gh issue edit N --add-label agent-in-progress
+gh issue comment N --body "Claimed by an agent — branch \`issue/N-<slug>\`."
+bun issue:status N in-progress   # the Issues board's card → In progress
+git worktree add .claude/worktrees/issue-N -b issue/N-<slug> "origin/$BASE"
+```
+
+Then it loads context in a fixed order (issue, parent PRD, `CONTEXT.md`, workspace `CLAUDE.md` files, ADRs) and builds with `tdd`. The skill also says when to stop: if the acceptance criteria are ambiguous or contradict an ADR, it comments its questions, swaps `ready-for-agent` for `needs-info` and moves the card back to Backlog. Dependent slices ship as stacked PRs instead of waiting for their blocker to merge.
+
+### tdd and house-style
+
+`tdd` enforces vertical slices: one failing test, then the code that passes it, then the next test. Writing every test up front tends to test the shape of an imagined design instead of real behaviour. It also bans tautological tests (`expect(add(a, b)).toBe(a + b)`), and under `work-issue` the PR body has to name the seam each acceptance criterion is tested at.
+
+`house-style` covers what lint can't: duck/feature folders, no barrel files, file-size guidance (fine up to 200 lines, split past 400 unless it's one cohesive algorithm like the Royalty engine), blank-line "paragraphs" inside functions, and pure-function tests over component tests.
+
+### pr-ready
+
+`pr-ready` is a pass/fail gate with four steps: not on `main`, `bun check` green, zero must-fix findings from a `pr-review` pass over the diff, and a clean rebase on the base branch. It stops at the first failure and never pushes, rebases or fixes anything itself. It only answers go or no-go.
+
+## Guardrails: What the Agent Can't Talk Its Way Past
+
+### The protected-file hook
+
+A `PreToolUse` hook on `Edit|Write|MultiEdit|NotebookEdit` runs `.claude/hooks/guard-protected-files.sh`. Exit code 2 blocks the edit and hands the message back to the agent:
+
+```bash
+case "$name" in
+  .env.example | .env.sample | .env.template) ;;
+  .env | .env.*) block "It holds secrets; ask the user to change it." ;;
+  bun.lock) block "Run \`bun install\` to regenerate it instead." ;;
+esac
+
+case "$path" in
+  */migrations/*.sql | */migrations/meta/*) block "Edit the drizzle schema and run \`bun db:generate\` instead." ;;
+esac
+```
+
+Each message tells the agent what to do instead, so a blocked edit turns into the right command rather than a retry loop.
+
+### The Stop hook: the full gate, every turn
+
+When the agent finishes a turn, `.claude/hooks/stop-fix-and-check.sh` runs `bun fix`, then lint (oxlint plus anti-slop), format, `check-types`, tests, React Doctor, knip and sherif. Every check runs even when an earlier one fails, so one turn surfaces every problem, and any failure exits 2, which blocks Stop and hands the errors back. The agent can't say "done" while the gate is red.
+
+Running all of that on every turn would be painful for questions and reviews, so the hook stores a fingerprint of HEAD plus the working tree after a green run and skips while it still matches:
+
+```bash
+fingerprint() {
+  {
+    git rev-parse HEAD
+    git status --porcelain=v1 --untracked-files=all
+    git diff HEAD
+    git ls-files --others --exclude-standard -z | xargs -0 shasum 2>/dev/null
+  } | shasum | cut -d' ' -f1
+}
+```
+
+### One command, three layers
+
+ADR 0001 sets the model: lefthook's pre-commit auto-fixes and never blocks, the agent's Stop hook checks before "done", and CI is the merge gate. All of them run the same `bun check`, so local green and CI green mean the same thing:
+
+```sh
+bun check-types && bun lint && bun format && bun run knip && bun run sherif \
+  && bun check:exports && bun check:claude-md && bun run test && bun run build \
+  && bun check:ark && bun run doctor && bun db:check
+```
+
+Type checking uses TypeScript 7's native Go compiler (ADR 0002). The ADR's reason is the agent loop: the native port type-checks roughly 10× faster, and the agent pays that cost on every iteration.
+
+### Package boundaries in lint
+
+`oxlint.config.ts` enforces the architecture with `no-restricted-imports` overrides, broadest first: packages never import from `apps/`, game packages never import `@projects/game-shell` back, and Room kinds and engines import no React, DOM kit or hook, because the rooms-worker bundles them into workerd.
+
+```ts
+const noUiInWorker: Restriction = {
+  group: uiModules,
+  message: "Bundled into the rooms-worker (workerd): no React, DOM or UI modules.",
+};
+```
+
+The messages explain the why, which matters more for an agent than for me: it reads the error and fixes the design, rather than reaching for a disable comment.
+
+### Anti-slop, knip, sherif and the coverage floor
+
+- **Anti-slop**: a vendored oxlint plugin from [dmmulroy/anti-slop](https://github.com/dmmulroy/anti-slop) catches the habits agents fall into, such as module mocking, `typeof` checks where `instanceof` belongs, type assertions without a safety comment, and code with no breathing room (`require-readable-spacing`).
+- **knip** finds unused files, exports and dependencies. Agents tend to leave dead helpers behind after a refactor.
+- **sherif** keeps `package.json` files honest: no catalog drift, no misplaced deps. Shared versions live in the Bun catalog.
+- **Coverage**: every package must stay at or above 60% (`coverage-policy.json`), packages already below it may not drop (`coverage-baseline.json`), and each changed source file needs 60% line coverage. The bar is "this file has tests", not "every line is tested", and untestable files like routes get an exemption with a written reason.
+
+## The Automation Loop
+
+### Issues board and labels
+
+Every PRD and slice goes on a GitHub Projects board, Backlog → Ready → In progress → In review → Done. `bun issue:status <N> <status>` moves a card, and `work-issue` calls it at the claim and when the PR opens. Labels follow five triage roles (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`), plus `agent-in-progress` so two agents never grab the same issue.
+
+### Automerge by risk tier
+
+A PR labelled `automerge` squash-merges itself once `check` and `e2e` pass. The agent decides whether to add it, following `docs/agents/automerge.md`, and must say which tier and why in the PR body. High risk means auth, the database schema, the Room protocol or Room storage, saved player data, deploy config or workflows, security-sensitive code, major dependency bumps, or more than about 800 changed non-test lines. Those never get the label from an agent. The high-risk paths live in one place, `scripts/risk-tier.ts`, and CI posts each PR's computed tier in its quality report.
+
+The goal written in the doc is that between a third and two thirds of PRs merge themselves. Since the risk-tier policy landed, 15 of the 27 merged PRs carried `automerge`. The agents also leave it off when they should. From #286, which added a Vibrate setting:
+
+```markdown
+**High → no `automerge`.** The rule that applies is "the shape of what players
+have saved: browser saves and their schemas (`local-store` rows)": this adds a
+new saved key and row schema. ... the doc says that when in doubt between medium
+and high, it's high. `scripts/risk-tier.ts` wouldn't flag it by path, since the
+new file isn't on its list.
+```
+
+That's the behaviour I wanted: the agent applied the written rule even though the script wouldn't have caught it.
+
+### PR media, e2e and Previews
+
+UI changes count as medium risk only with evidence. `bun pr-media` runs the `@pr-media` Playwright flows on a 390×844 phone in light and dark, turns each flow's recording into a GIF with ffmpeg, pushes the set to an orphan `pr-media` branch, and posts one comment on the PR. Run it again from the base branch with `--label before` and you get a before/after. That's what lets a UI change merge on its own: I can look at the screenshots after the merge and revert it if I don't like it.
+
+The e2e suite runs as its own required check, split into parallel jobs by project group. Its `phone` project runs at 375px with touch and checks for no sideways scrolling, 44px targets and no serious axe findings, in both themes. PRs that only touch docs, agent config or scripts skip e2e.
+
+For anything I want to click through, adding the `preview` label deploys the PR as a Cloudflare Workers Preview of the rooms-worker plus the static site wired to it (ADR 0011), and removing the label deletes it. `bun preview` does the same from a laptop. Merges to `main` deploy the static site to GitHub Pages once CI passes.
+
+## What Worked, and What Didn't
+
+**Checks beat instructions.** The rules that stuck are the ones a script enforces: the `CLAUDE.md` layout check, the boundary lint, the coverage floor. Anything that only lived in prose drifted.
+
+**Error messages are prompts.** Every hook and lint message says what to do instead. A blocked `bun.lock` edit that says "run `bun install`" costs one turn, while a bare "denied" can cost ten.
+
+**Writing down the stop conditions mattered.** `work-issue` knows when to hand back (`needs-info`) and when not to label (`ready-for-human`, open questions, stacked PRs). Without that an agent fills every gap with a guess.
+
+**Ordering bit me.** `bun check` originally ran lint before types. Type-aware lint resolves cross-package types through each package's `dist/*.d.ts`, which only `tsc --build` emits, so a fresh clone or CI runner reported hundreds of false errors while my machine, with stale declarations around, looked fine. ADR 0001 now carries an amendment, and `turbo.json` makes lint depend on `check-types`.
+
+**Some gates were too strict for CI.** React Doctor blocks on warnings locally, but in CI it became an advisory workflow. The coverage baseline originally recorded exact numbers for every package; v8 jitter between machines failed unrelated PRs, so now only packages below the floor are pinned.
+
+**GitHub Actions has sharp edges.** The automerge workflow first ran on `pull_request_target`, and every label event ended in a startup failure. Merges made with the built-in `GITHUB_TOKEN` don't trigger other workflows, so `main` didn't deploy after an automerge. Both are fixed and documented in comments at the top of `.github/workflows/automerge.yml`, which is where the next agent will look.
+
+**Per-package docs can bloat.** The layout check keeps `CLAUDE.md` trees accurate, but it also pushes agents to annotate every file. `apps/e2e/CLAUDE.md` has a single tree line that describes every phone spec in a paragraph. It's accurate, but it isn't lean. I still need a rule for when a description belongs in the spec file rather than the listing.
+
+## Try It
+
+The games are live at [funkstyr.me/projects](https://funkstyr.me/projects/), and everything in this post is in the repo at [github.com/funkstyr/projects](https://github.com/funkstyr/projects). Start with `CLAUDE.md`, `.claude/hooks/` and `docs/agents/automerge.md`. Those three carry most of the weight.
+
+If you take one thing from this, make it the Stop hook. An agent that can't finish a turn while the gate is red changes what "done" means, and everything else in this post builds on that.

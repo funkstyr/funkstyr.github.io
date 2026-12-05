@@ -8,20 +8,29 @@ on:
   # Allows you to run this workflow manually from the Actions tab on GitHub.
   workflow_dispatch:
 
-    # Allow this job to clone the repo and create a page deployment
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-  attestations: write
+# Least privilege: nothing by default; each job asks for what it needs.
+permissions: {}
+
+# One Pages deploy at a time. Don't cancel an in-flight deploy: a half-finished
+# one can leave Pages without a site.
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   build:
     name: 🏗 Build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Build provenance attestation
+      id-token: write
+      attestations: write
     steps:
       - name: Checkout your repository using git
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
 
@@ -56,6 +65,9 @@ jobs:
     needs: build
     name: 🚀 Ship
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: Resume
       url: ${{ steps.deployment.outputs.page_url }}

@@ -109,11 +109,12 @@ const sectionIds: Record<string, string> = {
                     }
                     altText='College education'
                     imageClass='h-12 w-auto md:-left-16'
-                    aria-label={`${edu.institution} website (opens in new tab)`}
                     href={edu.website}
                     as='a'
                     imagePath={edu.logoPath}
-                  />
+                  >
+                    <span class='sr-only'>(opens in new tab)</span>
+                  </Card>
                 ))}
               </Section>
             );

@@ -10,11 +10,22 @@ interface Props {
 }
 
 const { post, url } = Astro.props;
-const { title, description, publishDate, updatedDate, coverImage, tags } =
-	post.data;
+const {
+	title,
+	description,
+	publishDate,
+	updatedDate,
+	coverImage,
+	ogImage,
+	tags,
+} = post.data;
 
 const { contact } = resumeData;
 const siteUrl = "https://funkstyr.me";
+// Google wants an absolute image on every BlogPosting: the cover image's
+// built URL (`src` is ImageMetadata), else the card BaseHead uses for og:image.
+const imagePath = coverImage?.src.src ?? ogImage ?? `/og/post/${post.id}.png`;
+const imageUrl = new URL(imagePath, siteUrl).href;
 
 const schema = {
 	"@context": "https://schema.org",
@@ -37,12 +48,10 @@ const schema = {
 		"@type": "WebPage",
 		"@id": url,
 	},
-	...(coverImage && {
-		image: {
-			"@type": "ImageObject",
-			url: coverImage.src,
-		},
-	}),
+	image: {
+		"@type": "ImageObject",
+		url: imageUrl,
+	},
 	...(tags?.length && { keywords: tags.join(", ") }),
 	inLanguage: siteConfig.lang,
 };

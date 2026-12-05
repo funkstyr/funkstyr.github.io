@@ -21,9 +21,11 @@ interface Props {
 const {
   meta: {
     articleDate,
+    articleTags,
     description = siteConfig.description,
     noindex,
     ogImage,
+    ogImageAlt,
     title,
   },
 } = Astro.props;
@@ -33,9 +35,11 @@ const {
   <head>
     <BaseHead
       articleDate={articleDate}
+      articleTags={articleTags}
       description={description}
       noindex={noindex}
       ogImage={ogImage}
+      ogImageAlt={ogImageAlt}
       title={title}
     />
     <ClientRouter />
@@ -49,7 +53,12 @@ const {
       class='flex min-h-screen w-full max-w-[60rem] flex-col items-center px-6 pb-10 pt-7 font-sans text-[0.92rem] leading-relaxed sm:px-10 lg:px-10'
     >
       <Header />
-      <slot id='content' />
+      {/* Skip-link target. A <slot> renders no element, so the id needs a
+          real wrapper; it repeats <main>'s column layout so pages render
+          as before. */}
+      <div id='content' tabindex='-1' class='flex w-full flex-col items-center outline-none'>
+        <slot />
+      </div>
       <Footer />
     </main>
 

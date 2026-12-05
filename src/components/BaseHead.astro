@@ -102,12 +102,15 @@ const preloadAvatar = showsAvatar
 {/* Font preloads */}
 <Font cssVariable="--font-sans" preload />
 
-{/* Canonical URL */}
-<link rel='canonical' href={canonicalURL} />
-
-{/* Hreflang */}
-<link rel='alternate' hreflang={siteConfig.lang} href={canonicalURL} />
-<link rel='alternate' hreflang='x-default' href={canonicalURL} />
+{/* Canonical URL + hreflang. Skipped on noindex pages (404), where a
+    canonical to a page that shouldn't be indexed sends mixed signals. */}
+{!noindex && (
+  <>
+    <link rel='canonical' href={canonicalURL} />
+    <link rel='alternate' hreflang={siteConfig.lang} href={canonicalURL} />
+    <link rel='alternate' hreflang='x-default' href={canonicalURL} />
+  </>
+)}
 
 {/* Primary Meta Tags */}
 <meta content={siteTitle} name='title' />

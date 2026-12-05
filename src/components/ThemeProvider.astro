@@ -1,25 +1,18 @@
-<script is:inline>
-  // Inline by design: keeping this out of the module graph removes an extra
-  // entry from the network dependency tree on every page. Must stay in sync
-  // with the no-flash script in BaseLayout.astro and applyTheme in
-  // src/utils/theme.ts.
+<script>
+  // Follows the system theme while the user hasn't picked one. Every
+  // navigation is a full page load, so the no-flash script in BaseLayout.astro
+  // applies the saved theme; keep apply() in sync with it and with applyTheme
+  // in src/utils/theme.ts. A processed script (not is:inline), so Astro's CSP
+  // covers it.
   (() => {
     const root = document.documentElement;
-    function resolve() {
-      const t = localStorage.getItem("theme");
-      if (t === "light" || t === "dark") return t;
-      return window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
-    }
-    function apply(t) {
+    function apply(t: "light" | "dark") {
       root.classList.toggle("dark", t === "dark");
       root.dataset.theme = t;
     }
-    document.addEventListener("astro:after-swap", () => apply(resolve()));
     window
       .matchMedia("(prefers-color-scheme: dark)")
-      .addEventListener("change", (e) => {
+      .addEventListener("change", (e: MediaQueryListEvent) => {
         if (localStorage.getItem("theme")) return;
         apply(e.matches ? "dark" : "light");
       });

@@ -198,7 +198,7 @@ const images = import.meta.glob<{ default: ImageMetadata }>(
 
 ### Search
 
-**Pagefind:** Static full-text search over blog posts. The index is generated _after_ `astro build` — the `build` script is `astro build && pagefind --site dist`, writing to `dist/pagefind/`. `BlogPost.astro`'s `<article>` carries `data-pagefind-body`, which scopes the index to post content only (Pagefind ignores pages without that attribute); the in-post `SeriesNav` is marked `data-pagefind-ignore`. The search box (`components/blog/Search.astro`) loads Pagefind's Default UI and re-inits on `astro:page-load` for View Transitions. Search only returns results in the built/preview site, **not** in `astro dev` (no index yet).
+**Pagefind:** Static full-text search over blog posts. The index is generated _after_ `astro build` — the `build` script is `astro build && pagefind --site dist`, writing to `dist/pagefind/`. `BlogPost.astro`'s `<article>` carries `data-pagefind-body`, which scopes the index to post content only (Pagefind ignores pages without that attribute); the in-post `SeriesNav` is marked `data-pagefind-ignore`. The search box (`components/blog/Search.astro`) loads Pagefind's Default UI from a processed (non-inline) script, once per page load. Search only returns results in the built/preview site, **not** in `astro dev` (no index yet).
 
 ### Icon Usage
 
@@ -218,8 +218,8 @@ import { Icon } from "astro-icon/components";
 
 **Implementation:** `src/utils/theme.ts` is the deep module — its only export is `toggleTheme()`; `getCurrentTheme`, `applyTheme`, `setTheme` and the `theme` storage key / `theme-change` event constants are internal. Callers:
 
-- `BaseLayout.astro` runs an inline no-flash script in `<head>` to apply the theme before paint. The script cannot import modules; it must stay in sync with `ThemeProvider.astro`'s inline script and `applyTheme`.
-- `ThemeProvider.astro` (end of body) re-applies the theme on `astro:after-swap` and follows system pref changes when the user hasn't picked.
+- `BaseLayout.astro` runs an inline no-flash script in `<head>` to apply the theme before paint, and registers its sha256 with `Astro.csp.insertScriptHash` (the CSP doesn't hash `is:inline` scripts). The script cannot import modules; it must stay in sync with `ThemeProvider.astro` and `applyTheme`.
+- `ThemeProvider.astro` (end of body) follows system pref changes when the user hasn't picked. Every navigation is a full page load (no `<ClientRouter />`), so there's no swap to re-apply after.
 - `Header.astro` toggle button calls `toggleTheme()` directly.
 - `applyTheme` writes BOTH the `.dark` class (for Tailwind) AND the `data-theme` attribute (for Expressive Code's per-theme CSS).
 - A `theme-change` `CustomEvent` is dispatched on user toggle for any external listeners.
@@ -304,6 +304,16 @@ export function cn(...inputs: ClassValue[]) {
 ### Analytics
 
 Pageview / referrer / country analytics are handled server-side by Cloudflare Web Analytics (auto-injected by the Cloudflare proxy). No client-side analytics SDK ships with the site — keep it that way unless a deliberate decision is made to add one, since each SDK costs LCP/TBT budget. The CSP allows `https://static.cloudflareinsights.com` for the beacon script.
+
+### Content Security Policy
+
+The CSP lives in code, in `security.csp` in `astro.config.mjs`, so it doesn't depend on the host. GitHub Pages can't set headers. Astro emits it as a `<meta>` on every page with a sha256 for each script and `<style>` it renders, so `script-src` has no `'unsafe-inline'`. Rules that follow:
+
+- **No `<ClientRouter />`.** Astro's CSP doesn't support it. Page transitions are native cross-document view transitions (`@view-transition` in `global.css`, plus `view-transition-name` style attributes), and every navigation is a full page load, so don't listen for `astro:page-load` or `astro:after-swap`.
+- **No `is:inline` scripts** unless you register their hash (see `BaseLayout.astro`'s no-flash script). Use processed `<script>` tags. No inline event handlers (`onclick=`).
+- **Inline `style=""` attributes are allowed** (`style-src-attr 'unsafe-inline'`), for Expressive Code and view transitions. `<style>` elements must come from Astro; Expressive Code emits an external `ec.css` for that reason.
+- **New third-party scripts, frames or connections** go in the directives in `astro.config.mjs`.
+- **Test with `bun run build && bun run preview`:** `astro dev` applies no CSP. Watch the console for "violates the following Content Security Policy directive".
 
 **Giscus Comments:** GitHub Discussions-based comments in `Comments.astro`, repo: `funkstyr/funkstyr.github.io`.
 

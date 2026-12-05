@@ -73,6 +73,13 @@
   --color-ring: var(--ring);
 }
 
+/* Native cross-document view transitions (no client router: Astro's CSP
+   hashing doesn't support <ClientRouter />). Post titles and cover images
+   morph via view-transition-name; browsers without support just navigate. */
+@view-transition {
+  navigation: auto;
+}
+
 @layer base {
   * {
     /* @apply border-border; */

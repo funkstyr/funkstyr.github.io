@@ -24,6 +24,46 @@ export default defineConfig({
   site: SITE_URL,
   prefetch: true,
 
+  // Content-Security-Policy, kept in code so it doesn't depend on the host
+  // (GitHub Pages can't set headers; Cloudflare could, but this survives a
+  // move). Astro emits it as a <meta> on every page and hashes each inline and
+  // bundled script and style, so script-src needs no 'unsafe-inline'. This is
+  // why the site uses native view transitions, not <ClientRouter />, which
+  // Astro's CSP doesn't support. Test with build + preview: dev has no CSP.
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data: https:",
+        "font-src 'self' data:",
+        "connect-src 'self' https://cloudflareinsights.com",
+        "frame-src https://giscus.app",
+        "media-src 'self'",
+        "manifest-src 'self'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "upgrade-insecure-requests",
+      ],
+      scriptDirective: {
+        // Giscus comments and the Cloudflare Web Analytics beacon (the proxy injects it).
+        resources: [
+          "'self'",
+          "https://giscus.app",
+          "https://static.cloudflareinsights.com",
+        ],
+      },
+      styleDirective: {
+        resources: [
+          "'self'",
+          "https://giscus.app",
+          // style="" attributes only (style-src-attr): code highlighting and
+          // view-transition-name set them per element. <style> elements are hashed.
+          { kind: "attribute", resource: "'unsafe-inline'" },
+        ],
+      },
+    },
+  },
+
   // Inline all CSS to eliminate render-blocking stylesheets
   build: {
     inlineStylesheets: "always",

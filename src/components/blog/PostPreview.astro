@@ -37,7 +37,7 @@ const seriesLabel =
       data-astro-prefetch
       href={`/blog/${post.id}/`}
       class='font-medium transition-all hover:text-muted-foreground'
-      transition:name={`post-title-${post.id}`}
+      style={`view-transition-name: post-title-${post.id}`}
     >
       {post.data.title}
     </a>

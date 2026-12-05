@@ -29,9 +29,9 @@ export const siteConfig: SiteConfig = {
 export const expressiveCodeOptions: AstroExpressiveCodeOptions = {
   // One dark, one light theme => https://expressive-code.com/guides/themes/#available-themes
   themes: ["dracula", "github-light"],
-  // Fold the EC stylesheet into each page instead of emitting an extra
-  // render-blocking /_astro/ec.css request.
-  emitExternalStylesheet: false,
+  // An external, cached ec.css: the CSP hashes <style> elements Astro renders,
+  // but not the one Expressive Code would inline into each page's markdown.
+  emitExternalStylesheet: true,
   themeCssSelector(theme, { styleVariants }) {
     // If one dark and one light theme are available
     // generate theme CSS selectors compatible with cactus-theme dark mode switch

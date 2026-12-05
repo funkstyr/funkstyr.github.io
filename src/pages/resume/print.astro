@@ -222,7 +222,7 @@ const { contact } = view;
     </style>
   </head>
   <body>
-    <button class='print-notice' onclick='window.print()'>
+    <button class='print-notice' id='print-button' type='button'>
       Press Ctrl+P or click to print/save as PDF
     </button>
 
@@ -312,6 +312,11 @@ const { contact } = view;
     }
 
     <script>
+      // A listener, not onclick: the CSP allows no inline event handlers.
+      document
+        .getElementById("print-button")
+        ?.addEventListener("click", () => window.print());
+
       // Auto-trigger print dialog when page loads (optional - user can dismiss)
       if (window.location.search.includes("print=true")) {
         window.addEventListener("load", () => {

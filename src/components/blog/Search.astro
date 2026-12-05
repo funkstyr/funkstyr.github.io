@@ -25,10 +25,24 @@
   }
 </style>
 
-<script is:inline>
+<script>
+  // A processed script (not is:inline) so Astro's CSP covers it. It's a module,
+  // so it runs once per page, after #search is parsed.
+  type PagefindUIOptions = {
+    element: string;
+    showImages: boolean;
+    showSubResults: boolean;
+    resetStyles: boolean;
+  };
+  // PagefindUI is attached to window by Pagefind's UMD bundle.
+  type PagefindWindow = Window & {
+    PagefindUI?: new (options: PagefindUIOptions) => unknown;
+  };
+
   function initPagefindUI() {
-    // PagefindUI is attached to window by the UMD bundle.
-    new window.PagefindUI({
+    const PagefindUI = (window as PagefindWindow).PagefindUI;
+    if (!PagefindUI) return;
+    new PagefindUI({
       element: "#search",
       showImages: false,
       showSubResults: true,
@@ -36,27 +50,11 @@
     });
   }
 
-  function loadPagefind() {
-    const el = document.getElementById("search");
-    if (!el || el.dataset.pagefind) return;
-    el.dataset.pagefind = "1";
-
-    if (window.PagefindUI) {
-      initPagefindUI();
-      return;
-    }
-
+  const el = document.getElementById("search");
+  if (el) {
     const script = document.createElement("script");
     script.src = "/pagefind/pagefind-ui.js";
     script.onload = initPagefindUI;
     document.head.appendChild(script);
-  }
-
-  // Register once — this inline script re-executes on every View Transition
-  // swap, so guard against stacking duplicate listeners.
-  if (!window.__pagefindBound) {
-    window.__pagefindBound = true;
-    // Fires on initial load and after every View Transition navigation.
-    document.addEventListener("astro:page-load", loadPagefind);
   }
 </script>

@@ -50,7 +50,6 @@ ${summary.detailed}
 ## Contact
 
 - Name: ${contact.name}
-- Email: [${contact.email}](mailto:${contact.email})
 - LinkedIn: [${contact.name}](${contact.linkedInUrl})
 - Location: ${contact.location}${contact.currentCompany ? `\n- Current Company: [${contact.currentCompany}](${contact.currentCompanyUrl})` : ""}
 

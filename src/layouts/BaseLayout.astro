@@ -21,6 +21,7 @@ interface Props {
 const {
   meta: {
     articleDate,
+    articleModified,
     articleTags,
     description = siteConfig.description,
     noindex,
@@ -35,6 +36,7 @@ const {
   <head>
     <BaseHead
       articleDate={articleDate}
+      articleModified={articleModified}
       articleTags={articleTags}
       description={description}
       noindex={noindex}
@@ -49,18 +51,17 @@ const {
   <body
     class='flex justify-center bg-slate-100 dark:bg-stone-900 text-black dark:text-slate-100'
   >
-    <main
+    <div
       class='flex min-h-screen w-full max-w-[60rem] flex-col items-center px-6 pb-10 pt-7 font-sans text-[0.92rem] leading-relaxed sm:px-10 lg:px-10'
     >
+      {/* Header, main and footer are siblings so each is its own landmark
+          (banner, main, contentinfo); main is the skip link's target. */}
       <Header />
-      {/* Skip-link target. A <slot> renders no element, so the id needs a
-          real wrapper; it repeats <main>'s column layout so pages render
-          as before. */}
-      <div id='content' tabindex='-1' class='flex w-full flex-col items-center outline-none'>
+      <main id='content' tabindex='-1' class='flex w-full flex-col items-center outline-none'>
         <slot />
-      </div>
+      </main>
       <Footer />
-    </main>
+    </div>
 
     <ThemeProvider />
   </body>

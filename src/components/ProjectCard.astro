@@ -12,7 +12,10 @@ const {
   subheading,
   imagePath,
   altText,
+  ...rest
 } = Astro.props;
+// Only a link opens a new tab; a card without a URL renders as a plain div.
+const linkProps = Tag === "a" ? { target: "_blank", rel: "noopener noreferrer" } : {};
 const images = import.meta.glob<{ default: ImageMetadata }>(
   "/src/assets/*.{jpeg,jpg,png,gif}"
 );
@@ -29,12 +32,12 @@ if (!images[imagePath])
     href && "transition-all hover:border-foreground/25 hover:shadow-sm"
   )}
   href={href}
-  target='_blank'
-  rel='noopener noreferrer'
+  {...linkProps}
+  {...rest}
 >
   <Image
     src={images[imagePath]()}
-    alt={`${altText} project photo`}
+    alt={altText ?? ""}
     width={400}
     height={192}
     format='avif'

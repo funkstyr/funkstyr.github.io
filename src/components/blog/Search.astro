@@ -11,6 +11,9 @@
 <style is:global>
   /* Match Pagefind UI to the site theme via its CSS custom properties. */
   .pagefind-search {
+    /* The search box's height once Pagefind mounts (54px at this scale), held
+       from first paint so the posts below don't jump (CLS). */
+    min-height: 3.4rem;
     --pagefind-ui-scale: 0.85;
     --pagefind-ui-primary: hsl(var(--primary));
     --pagefind-ui-text: hsl(var(--foreground));

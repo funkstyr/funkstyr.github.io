@@ -22,6 +22,8 @@ export type SiteMeta = {
   ogImage?: string | undefined;
   ogImageAlt?: string | undefined;
   articleDate?: string | undefined;
+  /** Last update, when the post has one; emitted as article:modified_time. */
+  articleModified?: string | undefined;
   articleTags?: string[] | undefined;
   noindex?: boolean;
 };

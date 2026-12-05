@@ -24,3 +24,5 @@ pnpm-debug.log*
 .idea/
 nul
 NUL
+# Playwright MCP session output
+.playwright-mcp/

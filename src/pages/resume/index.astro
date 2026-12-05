@@ -70,9 +70,7 @@ const sectionIds: Record<string, string> = {
                     altText={`${exp.company} website`}
                     imageClass='h-12 w-auto md:-left-16'
                     href={exp.website}
-                    as='a'
                   >
-                    <span class='sr-only'>(opens in new tab)</span>
                     <ul class='ml-4 list-disc text-muted-foreground'>
                       {exp.achievements.map((achievement) => (
                         <li>{achievement}</li>
@@ -110,11 +108,8 @@ const sectionIds: Record<string, string> = {
                     altText='College education'
                     imageClass='h-12 w-auto md:-left-16'
                     href={edu.website}
-                    as='a'
                     imagePath={edu.logoPath}
-                  >
-                    <span class='sr-only'>(opens in new tab)</span>
-                  </Card>
+                  />
                 ))}
               </Section>
             );
@@ -133,7 +128,7 @@ const sectionIds: Record<string, string> = {
                       heading={project.title}
                       subheading={project.description}
                       imagePath={project.imagePath}
-                      altText={project.title}
+                      altText={project.imageAlt}
                       class='w-full sm:w-1/2'
                       as={project.url ? "a" : "div"}
                     />

@@ -29,11 +29,12 @@ const {
 // Per-post OG card generated at build (src/pages/og/[...slug].png.ts).
 // Explicit frontmatter ogImage still wins when set.
 const socialImage = ogImage ?? `/og/post/${post.id}.png`;
-const articleDate = updatedDate?.toISOString() ?? publishDate.toISOString();
+const articleDate = publishDate.toISOString();
+const articleModified = updatedDate?.toISOString();
 const { headings } = await render(post);
 ---
 
-<PageLayout meta={{ articleDate, articleTags: tags, description, ogImage: socialImage, title }}>
+<PageLayout meta={{ articleDate, articleModified, articleTags: tags, description, ogImage: socialImage, title }}>
   <BlogPostSchema post={post} url={Astro.url.href} />
   <BreadcrumbSchema
     items={[

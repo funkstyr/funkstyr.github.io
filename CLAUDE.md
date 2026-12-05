@@ -152,12 +152,14 @@ The resume uses a centralized data architecture with a single source of truth:
 **Polymorphic Components:** Several components use Astro's `Polymorphic` type to allow dynamic HTML tag selection:
 
 ```astro
-// Card.astro, Button.astro, ProjectCard.astro
+// Button.astro, ProjectCard.astro
 const { as: Tag = "div", ...props } = Astro.props;
 <Tag {...props}>...</Tag>
 ```
 
-Usage: `<Card as='a' href={...} />` renders as anchor, `<Card />` renders as div.
+Usage: `<ProjectCard as='a' href={...} />` renders as anchor, `<ProjectCard as='div' />` renders as div.
+
+**Card links:** `Card.astro` is always a `div`. Given an `href`, it links its heading and stretches that link over the card with an `after:absolute after:inset-0` pseudo-element, so the whole card is clickable but the link's accessible name is only the heading, not the card's full text.
 
 **Spread Props Pattern:** Components extract known props and spread the rest for HTML attributes:
 

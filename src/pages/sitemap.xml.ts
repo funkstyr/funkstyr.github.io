@@ -39,7 +39,8 @@ export const GET: APIRoute = async ({ site }) => {
     return new Response("Site URL not configured", { status: 500 });
   }
 
-  const now = new Date().toISOString();
+  // Pages without a real modified date (static pages, listings) carry no
+  // lastmod: a build timestamp would claim every page changed on every deploy.
   const posts = sortMDByDate(await getAllPosts());
   const tags = getUniqueTags(posts);
 
@@ -49,37 +50,31 @@ export const GET: APIRoute = async ({ site }) => {
   const entries: SitemapEntry[] = [
     {
       loc: joinUrl(site, "/resume/"),
-      lastmod: now,
       changefreq: "monthly",
       priority: 1.0,
     },
     {
       loc: joinUrl(site, "/"),
-      lastmod: now,
       changefreq: "weekly",
       priority: 1.0,
     },
     {
       loc: joinUrl(site, "/llms.txt"),
-      lastmod: now,
       changefreq: "monthly",
       priority: 0.8,
     },
     {
       loc: joinUrl(site, "/blog/"),
-      lastmod: now,
       changefreq: "weekly",
       priority: 0.6,
     },
     {
       loc: joinUrl(site, "/tools/"),
-      lastmod: now,
       changefreq: "monthly",
       priority: 0.5,
     },
     {
       loc: joinUrl(site, "/tags/"),
-      lastmod: now,
       changefreq: "weekly",
       priority: 0.1,
     },
@@ -105,7 +100,6 @@ export const GET: APIRoute = async ({ site }) => {
   for (let page = 2; page <= blogPages; page++) {
     entries.push({
       loc: joinUrl(site, `/blog/${page}/`),
-      lastmod: now,
       changefreq: "weekly",
       priority: 0.5,
     });
@@ -116,14 +110,12 @@ export const GET: APIRoute = async ({ site }) => {
     const tagPages = Math.ceil(tagPosts.length / PAGE_SIZE);
     entries.push({
       loc: joinUrl(site, `/tags/${tag}/`),
-      lastmod: now,
       changefreq: "weekly",
       priority: 0.1,
     });
     for (let page = 2; page <= tagPages; page++) {
       entries.push({
         loc: joinUrl(site, `/tags/${tag}/${page}/`),
-        lastmod: now,
         changefreq: "weekly",
         priority: 0.1,
       });

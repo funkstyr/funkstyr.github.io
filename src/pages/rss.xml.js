@@ -6,6 +6,11 @@ import { getAllPosts } from "../utils";
 export const GET = async () => {
   const posts = await getAllPosts();
   const site = import.meta.env.SITE;
+  if (!site) {
+    return new Response("Site URL not configured (set SITE_URL)", {
+      status: 500,
+    });
+  }
   const siteUrl = site.endsWith("/") ? site : `${site}/`;
   const { contact } = resumeData;
   const currentYear = new Date().getFullYear();

@@ -15,6 +15,7 @@ type Props = SiteMeta;
 
 const {
   articleDate,
+  articleModified,
   articleTags,
   description,
   noindex,
@@ -139,6 +140,7 @@ const preloadAvatar = showsAvatar
     <>
       <meta content={siteConfig.author} property='article:author' />
       <meta content={articleDate} property='article:published_time' />
+      {articleModified && <meta content={articleModified} property='article:modified_time' />}
       {articleTags?.map((tag) => <meta content={tag} property='article:tag' />)}
     </>
   )

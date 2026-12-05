@@ -51,6 +51,8 @@ type Project = {
   description: string;
   url?: string;
   imagePath?: string;
+  /** Describes a real screenshot; leave unset for a placeholder, which is then decorative. */
+  imageAlt?: string;
 };
 
 type ResumeSummary = {
@@ -239,7 +241,9 @@ export const resumeData: ResumeData = {
       description:
         "Browser games and tools from one Bun + Turborepo monorepo: the Royalty card game, tic-tac-toe with online Rooms, a workout timer and an idle RPG.",
       url: "https://funkstyr.me/projects/",
-      imagePath: "/src/assets/coming-soon.png",
+      imagePath: "/src/assets/project-showcase.png",
+      imageAlt:
+        "The Project Showcase home page, with cards for Tic-Tac-Toe and Royalty",
     },
   ],
 

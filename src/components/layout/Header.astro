@@ -7,6 +7,18 @@ const PROJECTS_URL = "https://funkstyr.me/projects/";
 <header
   class='mb-12 flex w-full flex-wrap pb-3 text-sm sm:flex-nowrap sm:justify-start'
 >
+  {/* First in tab order, ahead of the theme toggle and logo. */}
+  <a
+    href='#content'
+    class='sr-only focus:not-sr-only focus:block focus:static focus:z-50 focus:p-4 m-4'
+    >Skip to content</a
+  >
+  <a
+    href='#footer'
+    class='sr-only focus:not-sr-only focus:block focus:static focus:z-50 focus:p-4 m-4'
+    >Skip to footer</a
+  >
+
   <nav
     class='relative mx-auto flex w-full items-center justify-between sm:flex sm:items-center'
     aria-label='global'
@@ -29,46 +41,30 @@ const PROJECTS_URL = "https://funkstyr.me/projects/";
 
       <a
         class='flex-none text-base sm:text-[1.05rem] font-semibold leading-none'
-        href='/'
-        aria-label='funk'>funk</a
+        href='/'>funk</a
       >
     </div>
-
-    <a
-      href='#content'
-      class='sr-only focus:not-sr-only focus:block focus:static focus:z-50 focus:p-4 m-4'
-      >Skip to content</a
-    >
-
-    <a
-      href='#footer'
-      class='sr-only focus:not-sr-only focus:block focus:static focus:z-50 focus:p-4 m-4'
-      >Skip to footer</a
-    >
 
     <div class='flex flex-row items-center justify-center gap-x-3 sm:gap-x-7'>
       <a
         href='/resume'
-        class='flex-none text-sm sm:text-[1.05rem] font-medium leading-none hover:text-foreground/75'
-        aria-label='Resume page'
+        class='flex-none py-1.5 text-sm sm:text-[1.05rem] font-medium leading-none hover:text-foreground/75'
         >Resume
       </a>
       <a
         href={PROJECTS_URL}
-        class='flex-none text-sm sm:text-[1.05rem] font-medium leading-none hover:text-foreground/75'
+        class='flex-none py-1.5 text-sm sm:text-[1.05rem] font-medium leading-none hover:text-foreground/75'
         data-astro-reload
         >Projects
       </a>
       <a
         href='/tools'
-        class='flex-none text-sm sm:text-[1.05rem] font-medium leading-none hover:text-foreground/75'
-        aria-label='Tools page'
+        class='flex-none py-1.5 text-sm sm:text-[1.05rem] font-medium leading-none hover:text-foreground/75'
         >Tools
       </a>
       <a
         href='/blog'
-        class='flex-none text-sm sm:text-[1.05rem] font-medium leading-none hover:text-foreground/75'
-        aria-label='Blog page'
+        class='flex-none py-1.5 text-sm sm:text-[1.05rem] font-medium leading-none hover:text-foreground/75'
         >Blog
       </a>
     </div>
